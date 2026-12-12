@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { countries } from "../../data/countries";
 import { hashStringToSeed, mulberry32 } from "../seededRandom";
-import { buildTrivia, type OddOneOutAttribute } from "../trivia";
+import { buildTrivia, triviaXp, TRIVIA_XP_PER_CORRECT, type OddOneOutAttribute } from "../trivia";
 
 function signature(seed: string) {
   const rng = mulberry32(hashStringToSeed(seed));
@@ -55,5 +55,12 @@ describe("trivia generation", () => {
       if (shown && round.statement.includes(" borders ")) expect(round.answer).toBe((country.borders ?? []).includes(shown.code));
       if (round.statement.endsWith("uses the euro.")) expect(round.answer).toBe(country.currencyName === "Euro");
     });
+  });
+});
+
+describe("trivia xp", () => {
+  it("pays for correct answers only", () => {
+    expect(triviaXp([true, false, true])).toBe(2 * TRIVIA_XP_PER_CORRECT);
+    expect(triviaXp([false])).toBe(0);
   });
 });

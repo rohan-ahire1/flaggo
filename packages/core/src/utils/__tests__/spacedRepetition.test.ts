@@ -3,6 +3,17 @@ import { countries } from "../../data/countries";
 import { defaultProgress, type ReviewState } from "../../types/progress";
 import { getDueCountries, getWeakCountries, isMasteredReview, isWeakReview, updateReviewState } from "../spacedRepetition";
 
+describe("updateReviewState streak", () => {
+  it("keeps the streak going from any answered question, right or wrong", () => {
+    const monday = new Date("2026-11-02T10:00:00Z");
+    const tuesday = new Date("2026-11-03T10:00:00Z");
+    const first = updateReviewState("FR", "flag", false, defaultProgress, monday);
+    expect(first.streak).toBe(1);
+    expect(updateReviewState("DE", "capital", true, first, monday).streak).toBe(1);
+    expect(updateReviewState("DE", "capital", true, first, tuesday).streak).toBe(2);
+  });
+});
+
 describe("spaced repetition topics", () => {
   it("keeps flag, capital, and location state isolated for the same country", () => {
     const afterFlag = updateReviewState("FR", "flag", true, defaultProgress);

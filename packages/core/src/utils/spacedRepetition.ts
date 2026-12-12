@@ -1,6 +1,7 @@
 import type { Country } from "../types/country";
 import type { AppProgress, ReviewState } from "../types/progress";
 import { reviewKey, type Topic } from "../types/topic";
+import { updateStreak } from "./date";
 
 const intervals: Record<number, number> = {
   0: 0,
@@ -68,7 +69,8 @@ export function updateReviewState(
       ? dateAfter(intervals[box], now)
       : previous.nextReviewAt
     : now.toISOString();
-  return {
+  // One answered question in any mode counts as practice for the day.
+  return updateStreak({
     ...progress,
     totalCorrect: progress.totalCorrect + (wasCorrect ? 1 : 0),
     totalWrong: progress.totalWrong + (wasCorrect ? 0 : 1),
@@ -85,7 +87,7 @@ export function updateReviewState(
         nextReviewAt
       }
     }
-  };
+  }, now);
 }
 
 export function getDueCountries(progress: AppProgress, countries: Country[], topic: Topic) {

@@ -3,6 +3,7 @@ import type { AppProgress, ReviewState } from "../types/progress";
 import { reviewKey } from "../types/topic";
 import { getPopularityRankedCountries } from "./popularity";
 import { seededShuffle } from "./seededRandom";
+import { isMasteredReview } from "./spacedRepetition";
 
 export const PROGRESSIVE_TIER_SIZE = 50;
 export const PROGRESSIVE_STAGES = ["tier-1", "tier-2", "tier-3", "tier-4"] as const;
@@ -24,10 +25,6 @@ export type ProgressiveTierResult = {
 
 function flagState(progress: AppProgress, country: Country): ReviewState | undefined {
   return progress.review[reviewKey(country.code, "flag")];
-}
-
-function isMastered(state: ReviewState | undefined) {
-  return Boolean(state && state.box >= 5 && state.correctCount >= 5 && state.correctCount >= state.wrongCount * 2);
 }
 
 export function progressiveTierGroups(countries: Country[]): Record<ProgressiveStage, Country[]> {
@@ -64,7 +61,7 @@ export function progressivePracticeBatch(
   const repeat = available
     .filter((country) => {
       const state = flagState(progress, country);
-      return Boolean(state && state.wrongCount > 0 && !isMastered(state));
+      return Boolean(state && state.wrongCount > 0 && !isMasteredReview(state));
     })
     .sort((a, b) => {
       const aState = flagState(progress, a)!;
@@ -110,10 +107,10 @@ export function progressiveResults(progress: AppProgress, countries: Country[], 
       stage,
       total: group.length,
       seen: group.filter((country) => flagState(progress, country)).length,
-      mastered: group.filter((country) => isMastered(flagState(progress, country))).length,
+      mastered: group.filter((country) => isMasteredReview(flagState(progress, country))).length,
       needsRepetition: group.filter((country) => {
         const state = flagState(progress, country);
-        return Boolean(state && (state.wrongCount > 0 || new Date(state.nextReviewAt).getTime() <= now) && !isMastered(state));
+        return Boolean(state && (state.wrongCount > 0 || new Date(state.nextReviewAt).getTime() <= now) && !isMasteredReview(state));
       }).length
     };
   });

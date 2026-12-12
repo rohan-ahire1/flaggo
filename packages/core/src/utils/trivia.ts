@@ -115,3 +115,9 @@ export function buildTrivia(mode: TriviaMode, countries: Country[], rng: () => n
   if (mode === "odd-one-out") return buildOddOneOut(countries, rng);
   return buildTrueFalse(countries, rng);
 }
+
+export const TRIVIA_XP_PER_CORRECT = 10;
+
+export function triviaXp(answers: boolean[]) {
+  return answers.filter(Boolean).length * TRIVIA_XP_PER_CORRECT;
+}
