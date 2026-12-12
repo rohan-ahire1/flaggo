@@ -12,7 +12,7 @@ type PickerMode = "tier" | "region";
 
 export default function MapMenuScreen() {
   const navigate = useNavigate();
-  const goBack = useAppBack("/review");
+  const goBack = useAppBack("/play");
   const { countries, startMapPractice } = useGame();
   const mapCountries = useMemo(() => mapPresentCountries(countries, world110m), [countries]);
   const groups = useMemo(() => getPopularityGroups(mapCountries), [mapCountries]);
@@ -45,14 +45,14 @@ export default function MapMenuScreen() {
           <button
             key={value}
             onClick={() => setMode(value)}
-            className={`btn-secondary items-start justify-start text-left ${mode === value ? "border-primary bg-primary text-white" : ""}`}
+            className={`btn-secondary items-start justify-start text-left ${mode === value ? "border-primary bg-primary text-onPrimary" : ""}`}
           >
             <span className="flex items-center gap-3">
-              <span className={`grid h-11 w-11 place-items-center rounded-2xl ${mode === value ? "bg-primary/15 text-primary" : "bg-surface"}`}>
+              <span className={`grid h-11 w-11 place-items-center rounded-2xl ${mode === value ? "bg-primary/15 text-primary" : "bg-surface2"}`}>
                 <Icon name={value === "locate" ? "target" : "globe"} size={22} />
               </span>
               <span>
-                <span className="block font-display text-xl font-black">{title}</span>
+                <span className="block font-display text-xl font-extrabold">{title}</span>
                 <span className="block text-sm font-bold">{copy}</span>
               </span>
             </span>
@@ -60,7 +60,7 @@ export default function MapMenuScreen() {
         ))}
       </section>
 
-      <section className="mt-5 rounded-[24px] border border-line bg-paper p-4 shadow-card">
+      <section className="mt-5 rounded-[24px] border border-line bg-surface p-4 shadow-card">
         <div className="mb-3 grid grid-cols-2 gap-2">
           {([
             ["tier", "Tier"],
@@ -82,7 +82,7 @@ export default function MapMenuScreen() {
           value={selectedId}
           aria-label="Country set"
           onChange={(event) => setSelectedId(event.target.value)}
-          className="w-full rounded-2xl border border-line bg-paper p-3 font-bold"
+          className="w-full rounded-2xl border border-line bg-surface p-3 font-bold"
         >
           {pickerMode === "tier"
             ? groups.map((group) => <option key={group.id} value={group.id}>{group.title} ({group.countries.length})</option>)

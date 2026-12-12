@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import FeedbackPanel from "../components/FeedbackPanel";
-import Icon from "../components/Icon";
-import ProgressBar from "../components/ProgressBar";
 import QuestionCard from "../components/QuestionCard";
+import RoundHeader from "../components/RoundHeader";
 import RoundResults, { type RoundResultItem } from "../components/RoundResults";
 import { useConfirm } from "../components/ConfirmDialog";
 import { applyDailyResult, buildDailyQuiz, dateKey, type DailyQuestion } from "@flaggo/core/utils/dailyChallenge";
@@ -13,11 +12,13 @@ import { trackEvent } from "../lib/analytics";
 import { earnedBadgeResults } from "../lib/badges";
 import { useAppBack } from "../navigation/useAppBack";
 import { useGame } from "../state/GameProvider";
+import { useMastered } from "../state/MasteredProvider";
 
 export default function DailyChallengeScreen() {
   const goBack = useAppBack("/");
   const confirm = useConfirm();
   const { countries, progress, setProgress } = useGame();
+  const mastered = useMastered();
   const today = dateKey();
   const questions = useMemo(() => buildDailyQuiz(today, countries), [countries, today]);
   const [index, setIndex] = useState(0);
@@ -37,6 +38,7 @@ export default function DailyChallengeScreen() {
     if (!question || feedback) return;
     const next = updateReviewState(question.country.code, question.topic, ok, currentProgress);
     const withXp = { ...next, xp: next.xp + (ok ? 10 : 0) };
+    mastered.note(currentProgress, withXp, question.country.code, question.topic, ok ? 10 : 0);
     setCurrentProgress(withXp);
     setProgress(withXp);
     setCorrect((value) => value + (ok ? 1 : 0));
@@ -67,8 +69,10 @@ export default function DailyChallengeScreen() {
 
   function continueNext() {
     setFeedback(null);
-    if (index >= questions.length - 1) void finish();
-    else setIndex((value) => value + 1);
+    mastered.release(() => {
+      if (index >= questions.length - 1) void finish();
+      else setIndex((value) => value + 1);
+    });
   }
 
   async function closeRound() {
@@ -81,7 +85,7 @@ export default function DailyChallengeScreen() {
       });
       if (!ok) return;
     }
-    goBack();
+    mastered.release(goBack);
   }
 
   if (complete) {
@@ -103,18 +107,15 @@ export default function DailyChallengeScreen() {
   if (!question) return <main className="grid min-h-screen place-items-center p-5"><button onClick={goBack} className="btn-primary">Go back</button></main>;
 
   return (
-    <main className="min-h-screen bg-paper">
-      <header className="sticky top-0 z-20 bg-paper/85 p-4 backdrop-blur-md">
-        <p className="mb-2.5 text-center font-display text-[13px] font-bold uppercase tracking-wide text-muted">Daily Challenge</p>
-        <div className="flex items-center gap-3">
-          <button onClick={() => void closeRound()} aria-label="Close daily" className="icon-btn shrink-0">
-            <Icon name="close" size={20} />
-          </button>
-          <div className="flex-1"><ProgressBar value={(index / questions.length) * 100} /></div>
-          <span className="shrink-0 text-sm font-display font-bold text-muted">{index + 1}/{questions.length}</span>
-        </div>
-      </header>
-      <section key={question.id} className="animate-fade-in p-5">
+    <main className="round-screen">
+      <RoundHeader
+        exitLabel="Exit daily challenge"
+        onExit={() => void closeRound()}
+        index={index}
+        total={questions.length}
+        status={`${index + 1}/${questions.length}`}
+      />
+      <section key={question.id} className="animate-fade-in flex flex-1 flex-col">
         <QuestionCard question={question.question} disabled={Boolean(feedback)} selectedLabel={feedback?.selectedLabel} onAnswer={answer} />
       </section>
       {feedback && (

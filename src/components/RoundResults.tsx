@@ -99,7 +99,7 @@ export default function RoundResults({
             <button
               key={`${action.label}-${index}`}
               onClick={action.onPress}
-              className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1.5 font-display text-sm font-semibold text-primary shadow-card transition-all active:scale-95"
+              className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 font-display text-sm font-semibold text-primary shadow-card transition-all active:scale-95"
             >
               {action.icon ? <Icon name={action.icon} size={15} /> : null}
               {action.label}
@@ -109,15 +109,15 @@ export default function RoundResults({
       ) : null}
 
       {typeof streak === "number" ? (
-        <section className="mt-4 flex items-center gap-3 rounded-[22px] border border-line bg-paper p-4 shadow-card">
-          <span className="grid h-10 w-10 place-items-center rounded-full bg-accent/20 text-accent"><Icon name="flame" size={20} /></span>
+        <section className="mt-4 flex items-center gap-3 rounded-[22px] border border-line bg-surface p-4 shadow-card">
+          <span className="grid h-10 w-10 place-items-center rounded-full bg-accent/20 text-accentDeep"><Icon name="flame" size={20} /></span>
           <p className="font-display text-[17px] font-semibold text-ink">{streak} day streak <span className="font-sans text-sm font-semibold text-muted">+1 today</span></p>
         </section>
       ) : null}
 
       {earnedBadges?.length ? (
         <section className="mt-4 flex animate-pop-in items-center gap-3 rounded-[22px] border border-primary/30 bg-primary/10 p-4 shadow-card">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary text-white">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary text-onPrimary">
             <Icon name="trophy" size={21} />
           </span>
           <div className="min-w-0 flex-1">
@@ -126,14 +126,14 @@ export default function RoundResults({
               {earnedBadges.map((badge) => badge.name).join(", ")}
             </p>
           </div>
-          <span className="hidden h-10 w-10 shrink-0 place-items-center rounded-full bg-paper text-primary sm:grid">
+          <span className="hidden h-10 w-10 shrink-0 place-items-center rounded-full bg-surface text-primary sm:grid">
             <Icon name={earnedBadges[0].icon} size={20} />
           </span>
         </section>
       ) : null}
 
-      <section className="mt-3 flex items-center gap-3 rounded-[22px] border border-line bg-paper p-4 shadow-card">
-        <span className={`grid h-10 w-10 place-items-center rounded-full ${missed.length ? "bg-accent/20 text-accent" : "bg-success/20 text-success"}`}>
+      <section className="mt-3 flex items-center gap-3 rounded-[22px] border border-line bg-surface p-4 shadow-card">
+        <span className={`grid h-10 w-10 place-items-center rounded-full ${missed.length ? "bg-accent/20 text-accentDeep" : "bg-success/20 text-success"}`}>
           <Icon name={missed.length ? "target" : "check"} size={20} />
         </span>
         <div className="min-w-0">
@@ -142,7 +142,7 @@ export default function RoundResults({
         </div>
       </section>
 
-      <section className="mt-3 rounded-[22px] border border-line bg-paper shadow-card">
+      <section className="mt-3 rounded-[22px] border border-line bg-surface shadow-card">
         <div className="flex items-center justify-between px-4 py-3">
           <p className="section-label">Review</p>
           <p className="text-sm font-bold text-muted">{score}/{total} correct</p>

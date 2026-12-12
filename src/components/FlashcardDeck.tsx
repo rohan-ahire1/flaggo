@@ -130,7 +130,7 @@ export default function FlashcardDeck({ cards, className = "", onCardChange }: P
 
   if (!current) {
     return (
-      <div className={`rounded-[24px] border border-line bg-paper p-6 text-center font-semibold text-muted shadow-card ${className}`}>
+      <div className={`rounded-[24px] border border-line bg-surface p-6 text-center font-semibold text-muted shadow-card ${className}`}>
         No flashcards available.
       </div>
     );
@@ -188,14 +188,14 @@ export default function FlashcardDeck({ cards, className = "", onCardChange }: P
           >
             <span
               aria-hidden={flipped}
-              className="absolute inset-0 block overflow-hidden rounded-[28px] border-2 border-line bg-paper shadow-card-lg"
+              className="absolute inset-0 block overflow-hidden rounded-[28px] border-2 border-line bg-surface shadow-card-lg"
               style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}
             >
               {current.prompt}
             </span>
             <span
               aria-hidden={!flipped}
-              className="absolute inset-0 block overflow-hidden rounded-[28px] border-2 border-primary bg-primary text-white shadow-card-lg"
+              className="absolute inset-0 block overflow-hidden rounded-[28px] border-2 border-primary bg-primary text-onPrimary shadow-card-lg"
               style={{
                 backfaceVisibility: "hidden",
                 WebkitBackfaceVisibility: "hidden",

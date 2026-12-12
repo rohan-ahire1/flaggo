@@ -21,8 +21,8 @@ export default function AdConsentBanner({ onChange }: { onChange?: (consent: AdC
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-md p-3">
-      <section className="rounded-[22px] border border-line bg-paper p-4 shadow-soft">
-        <h2 className="font-display text-lg font-black">Ads consent</h2>
+      <section className="rounded-[22px] border border-line bg-surface p-4 shadow-soft">
+        <h2 className="font-display text-lg font-extrabold">Ads consent</h2>
         <p className="mt-1 text-sm font-bold text-muted">
           {BRAND.name} uses Google AdSense to support the free app. Ads only load if you allow ad cookies and personalized ad storage.
         </p>

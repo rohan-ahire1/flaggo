@@ -9,7 +9,7 @@ import { useGame } from "../state/GameProvider";
 export type { TestMode } from "../navigation/routes";
 
 export default function TestSetupScreen() {
-  const goBack = useAppBack("/review");
+  const goBack = useAppBack("/play");
   const { countries, progress, startFlagTest } = useGame();
   const [topic, setTopic] = useState<Topic>(progress.selectedTopic);
   const topicCountries = useMemo(() => topic === "capital" ? countries.filter((country) => country.capital?.trim()) : countries, [countries, topic]);
@@ -29,7 +29,7 @@ export default function TestSetupScreen() {
       <h1 className="screen-title">Custom test</h1>
       <p className="mt-1 font-bold text-muted">Pick a 50-country tier, answer in your head, then self-grade after reveal.</p>
 
-      <section className="mt-5 rounded-[28px] bg-paper p-5 shadow-card-lg">
+      <section className="mt-5 rounded-[28px] bg-surface p-5 shadow-card-lg">
         <label className="section-label">Topic</label>
         <div className="mt-2 grid grid-cols-2 gap-3">
           {([
@@ -39,7 +39,7 @@ export default function TestSetupScreen() {
             <button
               key={value}
               onClick={() => setTopic(value)}
-              className={`btn-secondary items-start justify-start text-left ${topic === value ? "border-primary bg-primary text-white" : ""}`}
+              className={`btn-secondary items-start justify-start text-left ${topic === value ? "border-primary bg-primary text-onPrimary" : ""}`}
             >
               {label}
             </button>
@@ -51,7 +51,7 @@ export default function TestSetupScreen() {
           value={groupId}
           aria-label="Country set"
           onChange={(event) => setGroupId(event.target.value)}
-          className="mt-2 w-full rounded-2xl border-2 border-line bg-paper p-4 font-display font-black outline-none focus:border-primary"
+          className="mt-2 w-full rounded-2xl border-2 border-line bg-surface p-4 font-display font-extrabold outline-none focus:border-primary"
         >
           {groups.map((group) => (
             <option key={group.id} value={group.id}>
@@ -63,23 +63,23 @@ export default function TestSetupScreen() {
         <div className="mt-5 grid grid-cols-2 gap-3">
           <button
             onClick={() => setMode("recall")}
-            className={`btn-secondary items-start justify-start text-left ${mode === "recall" ? "border-primary bg-primary text-white" : ""}`}
+            className={`btn-secondary items-start justify-start text-left ${mode === "recall" ? "border-primary bg-primary text-onPrimary" : ""}`}
           >
             Recall only
             <span className="mt-1 block text-xs font-bold opacity-80">No typing</span>
           </button>
           <button
             onClick={() => setMode("options")}
-            className={`btn-secondary items-start justify-start text-left ${mode === "options" ? "border-primary bg-primary text-white" : ""}`}
+            className={`btn-secondary items-start justify-start text-left ${mode === "options" ? "border-primary bg-primary text-onPrimary" : ""}`}
           >
             With options
             <span className="mt-1 block text-xs font-bold opacity-80">4 choices</span>
           </button>
         </div>
 
-        <div className="mt-5 rounded-2xl bg-paper p-4">
+        <div className="mt-5 rounded-2xl bg-surface p-4">
           <p className="text-sm font-bold text-muted">Selected set</p>
-          <p className="mt-1 font-display font-black">{selected?.countries.slice(0, 6).map((country) => country.name).join(", ")}...</p>
+          <p className="mt-1 font-display font-extrabold">{selected?.countries.slice(0, 6).map((country) => country.name).join(", ")}...</p>
         </div>
 
         <button onClick={() => selected && startFlagTest(selected, mode, topic)} className="btn-primary mt-5 w-full">

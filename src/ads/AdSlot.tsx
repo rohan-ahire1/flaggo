@@ -20,7 +20,7 @@ export default function AdSlot({ consent, adsRemoved, slot = "0000000000", promp
   if (adsRemoved || consent !== "granted" || !env.adsEnabled) return null;
 
   return (
-    <aside className="mx-5 my-5 rounded-[18px] border border-dashed border-line bg-paper p-3 text-center shadow-card">
+    <aside className="mx-5 my-5 rounded-[18px] border border-dashed border-line bg-surface p-3 text-center shadow-card">
       <ins
         className="adsbygoogle block min-h-20"
         data-ad-client={env.adsenseClientId}

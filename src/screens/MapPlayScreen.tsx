@@ -3,7 +3,7 @@ import { Navigate, useLocation } from "react-router-dom";
 import FeedbackPanel from "../components/FeedbackPanel";
 import FlagImage from "../components/FlagImage";
 import Icon from "../components/Icon";
-import ProgressBar from "../components/ProgressBar";
+import RoundHeader from "../components/RoundHeader";
 import RoundResults, { type RoundResultItem } from "../components/RoundResults";
 import { useConfirm } from "../components/ConfirmDialog";
 import type { Country } from "@flaggo/core/types/country";
@@ -136,35 +136,28 @@ export default function MapPlayScreen() {
   }
 
   return (
-    <main className={mode === "locate" ? "flex h-dvh flex-col overflow-hidden bg-paper p-5" : "min-h-screen bg-paper p-5"}>
+    <main className={mode === "locate" ? "flex h-full flex-col overflow-hidden bg-paper px-4 pb-4" : "round-screen"}>
+      <RoundHeader
+        exitLabel="Exit map practice"
+        onExit={() => void closeRound()}
+        index={index}
+        total={questions.length}
+        status={`${index + 1}/${questions.length}`}
+      />
       <header className="mb-4">
-        <div className="mb-3 flex items-center gap-3">
-          <button
-            onClick={() => void closeRound()}
-            aria-label="Exit map practice"
-            className="icon-btn shrink-0"
-          >
-            <Icon name="close" size={20} />
-          </button>
-          <div className="flex-1"><ProgressBar value={(index / questions.length) * 100} /></div>
-          <span className="shrink-0 text-sm font-display font-bold text-muted">{index + 1}/{questions.length}</span>
-        </div>
-        <div className="rounded-[24px] border border-line bg-paper p-4 shadow-card">
-          <p className="flex items-center gap-1.5 text-xs font-display font-bold uppercase tracking-wide text-primary">
-            <Icon name="globe" size={14} /> {mode === "locate" ? "Locate" : "Identify"}
-          </p>
+        <div className="rounded-2xl bg-surface p-4 shadow-card">
           {mode === "locate" ? (
             <div className="mt-2 flex items-center gap-3">
               <FlagImage code={target.code} name={target.name} src={target.flagUrl} className="h-14 w-20 rounded-xl p-1" />
-              <h1 className="font-display text-2xl font-semibold">Tap {target.name}</h1>
+              <h1 className="font-display text-2xl font-extrabold tracking-[-0.02em]">Tap {target.name}</h1>
             </div>
           ) : (
-            <h1 className="mt-1 font-display text-2xl font-semibold">Which country is highlighted?</h1>
+            <h1 className="font-display text-2xl font-extrabold tracking-[-0.02em]">Which country is highlighted?</h1>
           )}
         </div>
       </header>
 
-      <Suspense fallback={<div className={mode === "locate" ? "min-h-0 flex-1 animate-pulse rounded-[24px] bg-paper shadow-card" : "h-[360px] animate-pulse rounded-[24px] bg-paper shadow-card"} />}>
+      <Suspense fallback={<div className={mode === "locate" ? "min-h-0 flex-1 animate-pulse rounded-[24px] bg-surface shadow-card" : "h-[360px] animate-pulse rounded-[24px] bg-surface shadow-card"} />}>
         <WorldMap
           countries={allCountries}
           highlightCode={isIdentify ? question.targetCode : undefined}
@@ -177,7 +170,7 @@ export default function MapPlayScreen() {
       </Suspense>
 
       {question.type === "identify-country" && (
-        <section className="mt-4 grid gap-3">
+        <section className="mt-4 grid gap-2.5">
           {question.options.map((country) => {
             const selected = feedback && country.code === (feedback.ok ? target.code : feedback.wrongCode);
             const correctOption = feedback && country.code === target.code;
@@ -186,8 +179,8 @@ export default function MapPlayScreen() {
                 key={country.code}
                 disabled={Boolean(feedback)}
                 onClick={() => answer(country.code)}
-                className={`rounded-2xl border-2 border-b-[5px] bg-paper p-4 text-left font-display font-semibold transition-all active:translate-y-[3px] active:border-b-2 ${
-                  correctOption ? "border-success text-success" : selected ? "border-error text-error" : "border-line text-ink"
+                className={`flex min-h-[66px] items-center rounded-2xl bg-surface px-4 py-2 text-left text-[19px] font-semibold transition-all active:scale-[0.99] ${
+                  correctOption ? "text-success ring-2 ring-success" : selected ? "text-error ring-2 ring-error" : "text-ink shadow-card"
                 }`}
               >
                 {country.name}

@@ -175,7 +175,7 @@ export default function SignInModal({ open, onClose }: { open: boolean; onClose:
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <section ref={shellRef} role="dialog" aria-modal="true" aria-labelledby="signin-title" className="w-full max-w-sm rounded-[24px] border border-line bg-paper p-5 shadow-soft animate-pop-in">
+      <section ref={shellRef} role="dialog" aria-modal="true" aria-labelledby="signin-title" className="w-full max-w-sm rounded-[24px] border border-line bg-surface p-5 shadow-soft animate-pop-in">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 id="signin-title" className="font-display text-2xl font-semibold">{resetMode ? "Reset password" : mode === "signin" ? "Sign in" : "Create account"}</h2>
@@ -186,7 +186,7 @@ export default function SignInModal({ open, onClose }: { open: boolean; onClose:
           </button>
         </div>
 
-        {!resetMode && <div className="mt-5 grid grid-cols-2 gap-2 rounded-2xl bg-surface p-1">
+        {!resetMode && <div className="mt-5 grid grid-cols-2 gap-2 rounded-2xl bg-surface2 p-1">
           <button
             type="button"
             onClick={() => switchMode("signin")}
@@ -216,14 +216,14 @@ export default function SignInModal({ open, onClose }: { open: boolean; onClose:
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="you@example.com"
-                className="mt-2 w-full rounded-2xl border-2 border-line bg-paper px-4 py-3 font-bold outline-none transition focus:border-primary"
+                className="mt-2 w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 font-bold outline-none transition focus:border-primary"
               />
             </div>
             <button disabled={busy} className="btn-primary mt-3 w-full">{busy ? "Sending..." : "Send reset link"}</button>
             <button type="button" onClick={() => { setResetMode(false); setStatus(""); }} className="btn-ghost w-full">
               Back to sign in
             </button>
-            {status && <p className="mt-4 rounded-2xl bg-surface p-3 text-sm font-bold text-muted">{status}</p>}
+            {status && <p className="mt-4 rounded-2xl bg-surface2 p-3 text-sm font-bold text-muted">{status}</p>}
           </form>
         ) : (
           <>
@@ -305,7 +305,7 @@ export default function SignInModal({ open, onClose }: { open: boolean; onClose:
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="you@example.com"
-                className="mt-2 w-full rounded-2xl border-2 border-line bg-paper px-4 py-3 font-bold outline-none transition focus:border-primary"
+                className="mt-2 w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 font-bold outline-none transition focus:border-primary"
               />
             </div>
           )}
@@ -324,7 +324,7 @@ export default function SignInModal({ open, onClose }: { open: boolean; onClose:
                 onChange={(event) => setPassword(event.target.value)}
                 placeholder={mode === "signin" ? "Your password" : "At least 6 characters"}
                 minLength={mode === "signup" ? 6 : undefined}
-                className="mt-2 w-full rounded-2xl border-2 border-line bg-paper px-4 py-3 pr-14 font-bold outline-none transition focus:border-primary"
+                className="mt-2 w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 pr-14 font-bold outline-none transition focus:border-primary"
               />
               <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-2 top-1/2 mt-1 -translate-y-1/2 rounded-xl px-3 py-2 text-xs font-bold text-muted">
                 {showPassword ? "Hide" : "Show"}
@@ -339,7 +339,7 @@ export default function SignInModal({ open, onClose }: { open: boolean; onClose:
           )}
 
           {usernameOnly && (
-            <p className="rounded-2xl bg-surface p-3 text-xs font-bold text-muted">
+            <p className="rounded-2xl bg-surface2 p-3 text-xs font-bold text-muted">
               No email means we can&apos;t help you reset your password. You can add a recovery email anytime from your profile.
             </p>
           )}
@@ -349,7 +349,7 @@ export default function SignInModal({ open, onClose }: { open: boolean; onClose:
           </button>
         </form>
 
-        {status && <p className="mt-4 rounded-2xl bg-surface p-3 text-sm font-bold text-muted">{status}</p>}
+        {status && <p className="mt-4 rounded-2xl bg-surface2 p-3 text-sm font-bold text-muted">{status}</p>}
           </>
         )}
       </section>

@@ -2,13 +2,14 @@ import { useMemo, useRef, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import FlagImage from "../components/FlagImage";
 import Icon from "../components/Icon";
-import ProgressBar from "../components/ProgressBar";
+import RoundHeader from "../components/RoundHeader";
 import RoundResults, { type RoundResultItem } from "../components/RoundResults";
 import { useConfirm } from "../components/ConfirmDialog";
 import { getCapitalDistractors, getDistractors, shuffleArray } from "@flaggo/core/utils/quiz";
 import { updateReviewState } from "@flaggo/core/utils/spacedRepetition";
 import { awardBadges, evaluateBadges } from "@flaggo/core/game/badges";
 import { useGame } from "../state/GameProvider";
+import { useMastered } from "../state/MasteredProvider";
 import { earnedBadgeResults } from "../lib/badges";
 import { parseTestRoute } from "../navigation/routes";
 import { useAppBack } from "../navigation/useAppBack";
@@ -18,6 +19,7 @@ export default function FlagTestScreen() {
   const confirm = useConfirm();
   const location = useLocation();
   const { countries: allCountries, progress, setProgress, startReview } = useGame();
+  const mastered = useMastered();
   const routeState = useMemo(() => parseTestRoute(location.search, location.state), [location.search, location.state]);
   // Keyed memo: a fresh array each render would reshuffle the test mid-round.
   const codesKey = routeState?.countryCodes.join(",") ?? "";
@@ -84,11 +86,16 @@ export default function FlagTestScreen() {
     if (!ok) setMissed((value) => [...value, country]);
     const next = updateReviewState(country.code, topic, ok, progressRef.current);
     const withXp = { ...next, xp: next.xp + (ok ? 5 : 0) };
+    mastered.note(progressRef.current, withXp, country.code, topic, ok ? 5 : 0);
     progressRef.current = withXp;
     setProgress(withXp);
   }
 
   function next() {
+    mastered.release(advance);
+  }
+
+  function advance() {
     if (index >= questions.length - 1) {
       let finalProgress = progressRef.current;
       const newIds = evaluateBadges(finalProgress, allCountries, { kind: "test", score: correctRef.current, total: questions.length });
@@ -115,7 +122,7 @@ export default function FlagTestScreen() {
       });
       if (!ok) return;
     }
-    onDone();
+    mastered.release(onDone);
   }
 
   if (!routeState) return <Navigate to="/test-setup" replace />;
@@ -145,43 +152,36 @@ export default function FlagTestScreen() {
   }
 
   return (
-    <main className="min-h-screen p-5">
-      <header className="mb-5">
-        <div className="mb-3 flex items-center gap-3">
-          <button
-            onClick={() => void closeRound()}
-            aria-label="Exit test"
-            className="icon-btn shrink-0"
-          >
-            <Icon name="close" size={20} />
-          </button>
-          <div className="flex-1"><ProgressBar value={((index + (revealed ? 1 : 0)) / questions.length) * 100} /></div>
-        </div>
-        <div className="flex items-end justify-between">
-          <div>
-            <p className="flex items-center gap-1.5 font-display font-bold uppercase text-primary">
-              <Icon name={mode === "recall" ? "target" : "library"} size={15} />
-              {mode === "recall" ? "Recall test" : "Multiple choice"}
-            </p>
-            <h1 className="font-display text-2xl font-semibold">{topicLabel} {index + 1} of {questions.length}</h1>
-          </div>
-          <div className="flex items-center gap-1 rounded-2xl bg-paper px-3 py-2 text-sm font-display font-bold text-success shadow-card">
-            <Icon name="check" size={15} />
-            {correctCount}
-          </div>
-        </div>
-      </header>
+    <main className="round-screen">
+      <RoundHeader
+        exitLabel="Exit test"
+        onExit={() => void closeRound()}
+        index={index}
+        total={questions.length}
+        status={`${correctCount} right`}
+      />
 
-      <section className="rounded-[28px] bg-paper p-5 shadow-card-lg">
-        <FlagImage code={country.code} name={country.name} src={country.flagUrl} className="aspect-[4/3] w-full rounded-[24px] p-4" />
+      <section className="flex flex-1 flex-col justify-center">
+        <p className="mb-3 text-[15px] font-semibold text-muted">
+          {mode === "recall" ? "Recall test" : "Multiple choice"} · {topicLabel} {index + 1} of {questions.length}
+        </p>
+        <FlagImage
+          code={country.code}
+          name={country.name}
+          src={country.flagUrl}
+          fit="natural"
+          framed={false}
+          className="mx-auto w-full"
+          imgClassName="!rounded-xl shadow-flag max-h-[260px]"
+        />
 
         {mode === "recall" ? (
-          <div className="mt-5 rounded-[24px] bg-surface p-4 text-center">
+          <div className="mt-5 rounded-[24px] bg-surface2 p-4 text-center">
             <p className="font-display text-xl font-semibold">Say the {topic === "capital" ? "capital" : "country"} in your head.</p>
             <p className="mt-1 text-sm font-bold text-muted">Tap Reveal when you are ready.</p>
           </div>
         ) : (
-          <div className="mt-5 grid gap-3">
+          <div className="mt-5 grid gap-2.5">
             {options.map((option) => {
               const value = typeof option === "string" ? option : option.code;
               const label = typeof option === "string" ? option : option.name;
@@ -190,8 +190,8 @@ export default function FlagTestScreen() {
                 key={value}
                 disabled={revealed}
                 onClick={() => setSelectedValue(value)}
-                className={`rounded-2xl border-b-4 p-4 text-left font-display font-black transition active:translate-y-1 ${
-                  selectedValue === value ? "border-primary bg-primary/10 text-primaryDark" : "border-line bg-surface text-ink"
+                className={`flex min-h-[66px] items-center rounded-2xl bg-surface px-4 py-2 text-left text-[19px] font-semibold text-ink transition active:scale-[0.99] ${
+                  selectedValue === value ? "ring-2 ring-primary" : "shadow-card"
                 }`}
               >
                 {label}
@@ -202,8 +202,8 @@ export default function FlagTestScreen() {
         )}
 
         {revealed ? (
-          <div className={`mt-5 rounded-[24px] p-4 ${graded === true ? "bg-success/10 text-success" : graded === false ? "bg-error/10 text-error" : "bg-primary/10 text-primaryDark"}`}>
-            <p className="font-display text-sm font-black uppercase">{graded === null ? "Answer" : graded ? "Marked right" : "Marked wrong"}</p>
+          <div className={`mt-5 rounded-[24px] p-4 ${graded === true ? "bg-success/10 text-success" : graded === false ? "bg-error/10 text-error" : "bg-surface2 text-ink"}`}>
+            <p className="font-display text-sm font-extrabold uppercase">{graded === null ? "Answer" : graded ? "Marked right" : "Marked wrong"}</p>
             <p className="mt-1 font-display font-semibold text-ink">{answer}</p>
             {topic === "flag" && country.officialName && <p className="text-sm font-bold text-muted">{country.officialName}</p>}
             {topic === "capital" && <p className="text-sm font-bold text-muted">{country.name}</p>}
@@ -211,14 +211,14 @@ export default function FlagTestScreen() {
               <button
                 disabled={graded !== null}
                 onClick={() => grade(true)}
-                className="flex items-center justify-center gap-1.5 rounded-2xl border-2 border-b-[5px] border-primaryDark bg-success px-3 py-3 font-display font-semibold text-white transition active:translate-y-[3px] active:border-b-2 disabled:opacity-60"
+                className="flex min-h-[52px] items-center justify-center gap-1.5 rounded-2xl bg-success px-3 py-3 font-display font-bold text-onPrimary transition active:scale-[0.99] disabled:opacity-60"
               >
                 <Icon name="check" size={18} /> Got it
               </button>
               <button
                 disabled={graded !== null}
                 onClick={() => grade(false)}
-                className="flex items-center justify-center gap-1.5 rounded-2xl border-2 border-b-[5px] border-error bg-error px-3 py-3 font-display font-semibold text-white transition active:translate-y-[3px] active:border-b-2 disabled:opacity-60"
+                className="flex min-h-[52px] items-center justify-center gap-1.5 rounded-2xl bg-error px-3 py-3 font-display font-bold text-onPrimary transition active:scale-[0.99] disabled:opacity-60"
               >
                 <Icon name="x" size={18} /> Missed it
               </button>

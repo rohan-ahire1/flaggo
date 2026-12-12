@@ -32,7 +32,7 @@ export default function ScoreRing({ score, total, caption }: { score: number; to
           />
         </svg>
         <div className="absolute text-center">
-          <div className="font-display text-4xl font-black leading-none text-ink">{score}</div>
+          <div className="font-display text-4xl font-extrabold leading-none text-ink">{score}</div>
           <div className="text-xs font-bold uppercase tracking-[0.14em] text-muted">of {total}</div>
         </div>
       </div>

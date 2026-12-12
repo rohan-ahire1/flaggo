@@ -18,8 +18,8 @@ export default function StatCard({
     red: "text-error"
   }[tone];
   return (
-    <div className="rounded-[22px] border border-line bg-paper p-4 shadow-card">
-      <div className={`flex items-center gap-1.5 font-display text-2xl font-black ${color}`}>
+    <div className="rounded-[22px] border border-line bg-surface p-4 shadow-card">
+      <div className={`flex items-center gap-1.5 font-display text-2xl font-extrabold ${color}`}>
         {icon && <Icon name={icon} size={18} />}
         {value}
       </div>

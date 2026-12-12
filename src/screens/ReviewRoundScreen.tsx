@@ -1,9 +1,8 @@
 import { useMemo, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import FeedbackPanel from "../components/FeedbackPanel";
-import Icon from "../components/Icon";
-import ProgressBar from "../components/ProgressBar";
 import QuestionCard from "../components/QuestionCard";
+import RoundHeader from "../components/RoundHeader";
 import RoundResults, { type RoundResultItem } from "../components/RoundResults";
 import { useConfirm } from "../components/ConfirmDialog";
 import { generateReviewQuestions, type Question } from "@flaggo/core/utils/quiz";
@@ -11,6 +10,7 @@ import { updateReviewState } from "@flaggo/core/utils/spacedRepetition";
 import { answerDetail, answerLabel } from "@flaggo/core/game/answerLabel";
 import { awardBadges, evaluateBadges } from "@flaggo/core/game/badges";
 import { useGame } from "../state/GameProvider";
+import { useMastered } from "../state/MasteredProvider";
 import { trackEvent } from "../lib/analytics";
 import { earnedBadgeResults } from "../lib/badges";
 import { parseReviewRoute } from "../navigation/routes";
@@ -26,10 +26,11 @@ export const TOPIC_LABEL: Record<string, string> = {
 };
 
 export default function ReviewRoundScreen() {
-  const goBack = useAppBack("/review");
+  const goBack = useAppBack("/learn");
   const confirm = useConfirm();
   const location = useLocation();
   const { countries, progress, setProgress } = useGame();
+  const mastered = useMastered();
   const routeState = useMemo(() => parseReviewRoute(location.search, location.state), [location.search, location.state]);
   const reviewRoute = routeState;
   // Keyed memo: a fresh array here each render would retrigger the questions
@@ -59,10 +60,8 @@ export default function ReviewRoundScreen() {
   const [items, setItems] = useState<RoundResultItem[]>([]);
   const [result, setResult] = useState<{ xpEarned: number; correct: number; total: number; earnedBadgeIds: string[] } | null>(null);
   const question = questions[index];
-  const topicLabel = TOPIC_LABEL[activeTopic] ?? activeTopic;
-  const contextTitle = `Review · ${topicLabel}`;
 
-  if (invalidRoute) return <Navigate to="/review" replace />;
+  if (invalidRoute) return <Navigate to="/learn" replace />;
   function resultItem(question: Question, wasCorrect: boolean, selectedLabel?: string): RoundResultItem {
     const country = question.correctCountry;
     return {
@@ -82,6 +81,7 @@ export default function ReviewRoundScreen() {
     const earned = wasCorrect ? 10 : 0;
     let next = updateReviewState(question.correctCountry.code, activeTopic, wasCorrect, progress);
     next = { ...next, xp: next.xp + earned };
+    mastered.note(progress, next, question.correctCountry.code, activeTopic, earned);
     setProgress(next);
     setXp((value) => value + earned);
     setCorrect((value) => value + (wasCorrect ? 1 : 0));
@@ -102,8 +102,10 @@ export default function ReviewRoundScreen() {
 
   function continueNext() {
     setFeedback(null);
-    if (index >= questions.length - 1) complete();
-    else setIndex((value) => value + 1);
+    mastered.release(() => {
+      if (index >= questions.length - 1) complete();
+      else setIndex((value) => value + 1);
+    });
   }
 
   async function closeRound() {
@@ -116,7 +118,7 @@ export default function ReviewRoundScreen() {
       });
       if (!ok) return;
     }
-    goBack();
+    mastered.release(goBack);
   }
 
   if (result) {
@@ -143,24 +145,15 @@ export default function ReviewRoundScreen() {
   }
 
   return (
-    <main className="min-h-screen bg-paper">
-      <header className="sticky top-0 z-20 bg-paper/85 p-4 backdrop-blur-md">
-        <p className="mb-2.5 text-center font-display text-[13px] font-bold uppercase tracking-wide text-muted">{contextTitle}</p>
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => void closeRound()}
-            aria-label="Close review"
-            className="icon-btn shrink-0 hover:text-ink"
-          >
-            <Icon name="close" size={20} />
-          </button>
-          <div className="flex-1"><ProgressBar value={(index / questions.length) * 100} /></div>
-          <span className="shrink-0 text-sm font-display font-bold text-muted">
-            {index + 1}/{questions.length}
-          </span>
-        </div>
-      </header>
-      <section key={index} className="animate-fade-in p-5">
+    <main className="round-screen">
+      <RoundHeader
+        exitLabel="Exit round"
+        onExit={() => void closeRound()}
+        index={index}
+        total={questions.length}
+        status={`${index + 1}/${questions.length}`}
+      />
+      <section key={index} className="animate-fade-in flex flex-1 flex-col">
         <QuestionCard question={question} disabled={Boolean(feedback)} selectedLabel={feedback?.selectedLabel} onAnswer={answer} />
       </section>
       {feedback && (

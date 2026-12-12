@@ -8,7 +8,7 @@ import { useAppBack } from "../navigation/useAppBack";
 import { useGame } from "../state/GameProvider";
 
 export default function FlashcardsScreen() {
-  const goBack = useAppBack("/review");
+  const goBack = useAppBack("/learn");
   const location = useLocation();
   const { countries } = useGame();
   const route = useMemo(() => parseFlashcardsRoute(location.search, location.state), [location.search, location.state]);
@@ -50,12 +50,12 @@ export default function FlashcardsScreen() {
         ),
         answer: (
           <span className="flex h-full flex-col items-center justify-center p-7 text-center">
-            <span className="text-sm font-bold uppercase tracking-[0.2em] text-white/70">Answer</span>
+            <span className="text-sm font-bold uppercase tracking-[0.2em] text-onPrimary/70">Answer</span>
             <span className="mt-5 font-display text-[clamp(2.5rem,10vw,4rem)] font-semibold leading-[1.05]">{country.name}</span>
-            <span className="mt-4 text-lg font-semibold text-white/75">
+            <span className="mt-4 text-lg font-semibold text-onPrimary/75">
               {country.subregion || country.continent}
             </span>
-            <span className="mt-12 rounded-full bg-white/15 px-5 py-2.5 font-display text-sm font-semibold text-white/85">
+            <span className="mt-12 rounded-full bg-onPrimary/15 px-5 py-2.5 font-display text-sm font-semibold text-onPrimary/85">
               Tap to see the flag
             </span>
           </span>
@@ -64,7 +64,7 @@ export default function FlashcardsScreen() {
     [studyCountries]
   );
 
-  if (!route || !cards.length) return <Navigate to="/review" replace />;
+  if (!route || !cards.length) return <Navigate to="/learn" replace />;
 
   return (
     <main className="flex min-h-full flex-col overflow-x-hidden bg-paper px-5 pb-8 pt-4">

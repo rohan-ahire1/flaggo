@@ -73,7 +73,7 @@ function ConfirmDialogView({
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-title"
-        className="w-full max-w-sm animate-pop-in rounded-[24px] border border-line bg-paper p-5 shadow-soft"
+        className="w-full max-w-sm animate-pop-in rounded-[24px] border border-line bg-surface p-5 shadow-soft"
       >
         <h2 id="confirm-title" className="font-display text-2xl font-semibold text-ink">{options.title}</h2>
         <p className="mt-2 text-sm font-semibold leading-6 text-muted">{options.body}</p>

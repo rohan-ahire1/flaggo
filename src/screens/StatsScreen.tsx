@@ -5,10 +5,11 @@ import { parseReviewKey, reviewKey } from "@flaggo/core/types/topic";
 import { progressiveResults } from "@flaggo/core/utils/progressivePractice";
 import { getMasteredCountries, getWeakCountries } from "@flaggo/core/utils/spacedRepetition";
 import { useAppBack } from "../navigation/useAppBack";
+import { displayStreak } from "@flaggo/core/utils/date";
 import { useGame } from "../state/GameProvider";
 
 export default function StatsScreen() {
-  const goBack = useAppBack("/profile");
+  const goBack = useAppBack("/you");
   const { progress, countries } = useGame();
   const total = progress.totalCorrect + progress.totalWrong;
   const topic = progress.selectedTopic;
@@ -45,7 +46,7 @@ export default function StatsScreen() {
       <h1 className="screen-title">Stats</h1>
       <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard label="Total XP" value={progress.xp} tone="blue" icon="bolt" />
-        <StatCard label="Current streak" value={progress.streak} tone="orange" icon="flame" />
+        <StatCard label="Current streak" value={displayStreak(progress)} tone="orange" icon="flame" />
         <StatCard label="Stages completed" value={completedStages} tone="green" icon="check" />
         <StatCard label={`${topicLabel} seen`} value={seen} tone="blue" icon="globe" />
         <StatCard label="Flags mastered" value={flagMastered.length} tone="green" icon="star" />
@@ -53,8 +54,8 @@ export default function StatsScreen() {
         <StatCard label="Map mastered" value={mapCountryCount ? `${mapMasteredCount}/${mapCountryCount}` : mapMasteredCount} tone="green" icon="globe" />
         <StatCard label="Accuracy" value={total ? `${Math.round((progress.totalCorrect / total) * 100)}%` : "0%"} tone="orange" icon="target" />
       </div>
-      <section className="mt-6 rounded-[24px] border border-line bg-paper p-5 shadow-card">
-        <h2 className="flex items-center gap-2 font-display text-xl font-black">
+      <section className="mt-6 rounded-[24px] border border-line bg-surface p-5 shadow-card">
+        <h2 className="flex items-center gap-2 font-display text-xl font-extrabold">
           <Icon name="heart" size={20} className="text-error" /> Weakest {topicLabel.toLowerCase()}
         </h2>
         {weak.length ? weak.map((country) => (
@@ -65,8 +66,8 @@ export default function StatsScreen() {
           </div>
         )) : <p className="mt-3 font-bold text-muted">No weak {topicLabel.toLowerCase()} yet.</p>}
       </section>
-      <section className="mt-6 rounded-[24px] border border-line bg-paper p-5 shadow-card">
-        <h2 className="flex items-center gap-2 font-display text-xl font-black">
+      <section className="mt-6 rounded-[24px] border border-line bg-surface p-5 shadow-card">
+        <h2 className="flex items-center gap-2 font-display text-xl font-extrabold">
           <Icon name="globe" size={20} className="text-primary" /> Region progress
         </h2>
         <div className="mt-2 space-y-3">
@@ -80,7 +81,7 @@ export default function StatsScreen() {
                   <span>{region}</span>
                   <span className="text-muted">{done}/{group.length}</span>
                 </div>
-                <div className="mt-1 h-2 overflow-hidden rounded-full bg-surface">
+                <div className="mt-1 h-2 overflow-hidden rounded-full bg-surface2">
                   <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: `${pct}%` }} />
                 </div>
               </div>

@@ -2,11 +2,13 @@ import { useEffect, useMemo, useState } from "react";
 import Icon, { type IconName } from "../components/Icon";
 import FeedbackPanel from "../components/FeedbackPanel";
 import { TriviaCard } from "../components/QuestionCard";
+import RoundHeader from "../components/RoundHeader";
 import RoundResults, { type RoundResultItem } from "../components/RoundResults";
 import { useConfirm } from "../components/ConfirmDialog";
 import { arcadeScore } from "@flaggo/core/utils/arcade";
+import { updateStreak } from "@flaggo/core/utils/date";
 import { hashStringToSeed, mulberry32 } from "@flaggo/core/utils/seededRandom";
-import { buildTrivia, type TriviaMode, type TriviaRound } from "@flaggo/core/utils/trivia";
+import { buildTrivia, TRIVIA_XP_PER_CORRECT, triviaXp, type TriviaMode, type TriviaRound } from "@flaggo/core/utils/trivia";
 import { triviaBoard } from "@flaggo/core/game/boards";
 import { awardBadges, evaluateBadges } from "@flaggo/core/game/badges";
 import { trackEvent } from "../lib/analytics";
@@ -40,7 +42,7 @@ function roundCountry(round: TriviaRound) {
 }
 
 export default function TriviaScreen() {
-  const goBack = useAppBack("/");
+  const goBack = useAppBack("/play");
   const confirm = useConfirm();
   const { countries, progress, setProgress } = useGame();
   const [mode, setMode] = useState<TriviaMode>("higher-lower");
@@ -113,11 +115,13 @@ export default function TriviaScreen() {
     const key = triviaKey(mode);
     let next = {
       ...progress,
+      xp: progress.xp + triviaXp(finalAnswers),
       arcade: {
         ...progress.arcade,
         [key]: Math.max(progress.arcade[key] ?? 0, finalScore)
       }
     };
+    if (finalAnswers.length) next = updateStreak(next);
     const newIds = evaluateBadges(next, countries, { kind: "trivia", score: finalScore, total: finalAnswers.length });
     if (newIds.length) next = awardBadges(next, newIds);
     setEarnedBadgeIds(newIds);
@@ -158,7 +162,7 @@ export default function TriviaScreen() {
         score={score}
         total={items.length}
         items={items}
-        caption={`Best ${Math.max(best, score)}`}
+        caption={`+${triviaXp(answers)} XP · Best ${Math.max(best, score)}`}
         earnedBadges={earnedBadgeResults(earnedBadgeIds)}
         actions={[
           { label: "Play again", variant: "primary", icon: "play", onPress: start },
@@ -192,18 +196,18 @@ export default function TriviaScreen() {
                   key={item.mode}
                   onClick={() => setMode(item.mode)}
                   aria-pressed={on}
-                  className={`flex items-center gap-3.5 rounded-2xl border-2 p-3.5 text-left transition-all ${on ? "border-primary bg-primary text-white shadow-card" : "border-line bg-paper text-ink shadow-card"}`}
+                  className={`flex items-center gap-3.5 rounded-2xl border-2 p-3.5 text-left transition-all ${on ? "border-primary bg-primary text-onPrimary shadow-card" : "border-line bg-surface text-ink shadow-card"}`}
                 >
-                  <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${on ? "bg-paper/15 text-white" : "bg-surface text-primary"}`}>
+                  <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${on ? "bg-onPrimary/15 text-onPrimary" : "bg-surface2 text-primary"}`}>
                     <Icon name={item.icon} size={22} />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-display text-[17px] font-semibold">{item.label}</span>
-                    <span className={`block text-[12.5px] font-semibold ${on ? "text-white/80" : "text-muted"}`}>{item.desc}</span>
+                    <span className={`block text-[12.5px] font-semibold ${on ? "text-onPrimary/80" : "text-muted"}`}>{item.desc}</span>
                   </span>
                   <span className="shrink-0 pl-1 text-right">
-                    <span className={`block text-[10px] font-bold uppercase tracking-wide ${on ? "text-white/70" : "text-muted"}`}>Best</span>
-                    <span className="block font-display text-lg font-black leading-none">{modeBest}</span>
+                    <span className={`block text-[10px] font-bold uppercase tracking-wide ${on ? "text-onPrimary/70" : "text-muted"}`}>Best</span>
+                    <span className="block font-display text-lg font-extrabold leading-none">{modeBest}</span>
                   </span>
                 </button>
               );
@@ -220,9 +224,9 @@ export default function TriviaScreen() {
                     key={item.mode}
                     onClick={() => setRunMode(item.mode)}
                     aria-pressed={on}
-                    className={`flex items-center gap-2.5 rounded-2xl border-2 px-3.5 py-3 transition-all ${on ? "border-primary bg-primary text-white shadow-card" : "border-line bg-paper text-ink shadow-card"}`}
+                    className={`flex items-center gap-2.5 rounded-2xl border-2 px-3.5 py-3 transition-all ${on ? "border-primary bg-primary text-onPrimary shadow-card" : "border-line bg-surface text-ink shadow-card"}`}
                   >
-                    <Icon name={item.icon} size={19} className={on ? "text-white" : "text-primary"} />
+                    <Icon name={item.icon} size={19} className={on ? "text-onPrimary" : "text-primary"} />
                     <span className="font-display text-[15px] font-semibold">{item.label}</span>
                   </button>
                 );
@@ -239,23 +243,23 @@ export default function TriviaScreen() {
   }
 
   return (
-    <main className="min-h-screen bg-paper">
-      <header className="sticky top-0 z-20 bg-paper/85 p-4 backdrop-blur-md">
-        <p className="mb-2.5 text-center font-display text-[13px] font-bold uppercase tracking-wide text-muted">Trivia</p>
-        <div className="flex items-center gap-3">
-          <button onClick={() => void closeRound()} className="icon-btn shrink-0" aria-label="End run"><Icon name="close" size={20} /></button>
-          <div className="flex-1 rounded-full bg-paper px-4 py-2 font-display font-bold shadow-card">Score {score}</div>
-          {runMode !== "sudden" && <span className={`rounded-full bg-error px-4 py-2 font-display font-black text-white ${remaining <= 10 ? "animate-pulse" : ""}`}>{remaining}s</span>}
-        </div>
-      </header>
-      <section key={round.id} className="animate-fade-in p-5">
+    <main className="round-screen">
+      <RoundHeader
+        exitLabel="End run"
+        onExit={() => void closeRound()}
+        value={runMode === "sudden" ? undefined : ((60 - remaining) / 60) * 100}
+        progressLabel={runMode === "sudden" ? undefined : `${remaining} seconds left`}
+        status={runMode === "sudden" ? `Score ${score}` : `Score ${score} · ${remaining}s`}
+        urgent={runMode !== "sudden" && remaining <= 10}
+      />
+      <section key={round.id} className="animate-fade-in flex flex-1 flex-col">
         <TriviaCard round={round} disabled={Boolean(feedback)} selectedLabel={feedback?.selectedLabel} onAnswer={answer} />
       </section>
       {feedback && (
         <FeedbackPanel
           correct={feedback.ok}
           country={roundCountry(feedback.round)}
-          xp={0}
+          xp={feedback.ok ? TRIVIA_XP_PER_CORRECT : 0}
           answerLabel={answerLabel(feedback.round)}
           selectedLabel={feedback.selectedLabel}
           showFlag={feedback.round.mode !== "true-false"}

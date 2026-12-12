@@ -54,13 +54,13 @@ export default function ProgressiveResults({
 
   return (
     <div className="pb-2">
-      <section className="mt-5 rounded-[22px] bg-primary p-5 text-white shadow-card-lg">
-        <p className="text-xs font-bold uppercase tracking-[0.12em] text-white/75">{summary.eyebrow}</p>
+      <section className="mt-5 rounded-[22px] bg-primary p-5 text-onPrimary shadow-card-lg">
+        <p className="text-xs font-bold uppercase tracking-[0.12em] text-onPrimary/75">{summary.eyebrow}</p>
         <div className="mt-1 flex items-end justify-between gap-3">
           <h2 className="font-display text-3xl font-semibold">{summary.title}</h2>
-          <span className="shrink-0 rounded-full bg-white/15 px-3 py-1 text-xs font-bold">{summary.badge}</span>
+          <span className="shrink-0 rounded-full bg-onPrimary/15 px-3 py-1 text-xs font-bold">{summary.badge}</span>
         </div>
-        <p className="mt-2 text-sm font-semibold text-white/80">{summary.description}</p>
+        <p className="mt-2 text-sm font-semibold text-onPrimary/80">{summary.description}</p>
       </section>
 
       <div className="mt-3 grid grid-cols-3 gap-2">
@@ -69,7 +69,7 @@ export default function ProgressiveResults({
         <ResultStat value={results.needsRepetition} label="To repeat" />
       </div>
 
-      <section className="mt-5 rounded-[22px] border border-line bg-paper p-4 shadow-card">
+      <section className="mt-5 rounded-[22px] border border-line bg-surface p-4 shadow-card">
         <h2 className="font-display text-lg font-semibold">Progress by stage</h2>
         <div className="mt-4 space-y-4">
           {results.tiers.map((tier) => {
@@ -80,7 +80,7 @@ export default function ProgressiveResults({
                   <span>{PROGRESSIVE_STAGE_LABELS[tier.stage]}</span>
                   <span className="text-right text-muted">{tier.seen}/{tier.total} introduced · {tier.mastered} mastered</span>
                 </div>
-                <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-surface">
+                <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-surface2">
                   <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
                 </div>
               </div>
@@ -90,13 +90,13 @@ export default function ProgressiveResults({
       </section>
 
       {weak.length > 0 && (
-        <section className="mt-5 rounded-[22px] border border-line bg-paper p-4 shadow-card">
+        <section className="mt-5 rounded-[22px] border border-line bg-surface p-4 shadow-card">
           <h2 className="font-display text-lg font-semibold">Needs repetition</h2>
           <div className="mt-3 grid gap-2">
             {weak.map((country) => {
               const misses = progress.review[reviewKey(country.code, "flag")]?.wrongCount ?? 0;
               return (
-                <div key={country.code} className="flex items-center gap-3 rounded-2xl bg-surface p-2.5">
+                <div key={country.code} className="flex items-center gap-3 rounded-2xl bg-surface2 p-2.5">
                   <FlagImage code={country.code} name={country.name} src={country.flagUrl} fit="natural" framed={false} className="w-12" imgClassName="max-h-9" />
                   <span className="min-w-0 flex-1 truncate text-left font-display font-semibold">{country.name}</span>
                   <span className="shrink-0 text-xs font-bold text-error">{misses} {misses === 1 ? "miss" : "misses"}</span>
@@ -122,7 +122,7 @@ export default function ProgressiveResults({
 
 function ResultStat({ value, label }: { value: number; label: string }) {
   return (
-    <div className="rounded-[18px] border border-line bg-paper p-3 text-center shadow-card">
+    <div className="rounded-[18px] border border-line bg-surface p-3 text-center shadow-card">
       <div className="font-display text-2xl font-semibold text-primary">{value}</div>
       <div className="mt-0.5 text-[11px] font-bold text-muted">{label}</div>
     </div>

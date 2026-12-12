@@ -18,7 +18,7 @@ export default function WelcomeScreen() {
       <section className="flex w-full max-w-sm animate-pop-in flex-col items-center gap-6 text-center">
         <div className="relative grid h-[164px] w-[164px] place-items-center overflow-hidden rounded-full bg-primary shadow-card-lg">
           <span className="wl-dots absolute inset-0" />
-          <Icon name="globe" size={92} className="relative text-white opacity-95" strokeWidth={1.4} />
+          <Icon name="globe" size={92} className="relative text-onPrimary opacity-95" strokeWidth={1.4} />
         </div>
 
         <div>

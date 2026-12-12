@@ -1,124 +1,97 @@
-import { useNavigate } from "react-router-dom";
-import Icon, { type IconName } from "../components/Icon";
+import { lazy, Suspense, useMemo } from "react";
+import { Link } from "react-router-dom";
+import AtlasStages from "../components/AtlasStages";
+import Icon from "../components/Icon";
+import { atlasCountryStates, atlasSummary, paintingPrompt } from "@flaggo/core/utils/atlas";
 import { DAILY_QUESTION_COUNT, dateKey } from "@flaggo/core/utils/dailyChallenge";
-import {
-  PROGRESSIVE_STAGE_LABELS,
-  PROGRESSIVE_STAGES,
-  PROGRESSIVE_TIER_SIZE,
-  progressiveResults
-} from "@flaggo/core/utils/progressivePractice";
+import { displayStreak } from "@flaggo/core/utils/date";
 import { useGame } from "../state/GameProvider";
 
+const AtlasGlobe = lazy(() => import("../components/AtlasGlobe"));
+
 export default function HomeScreen() {
-  const navigate = useNavigate();
   const { countries, progress } = useGame();
-  const todayKey = dateKey();
-  const dailyResult = progress.daily.history[todayKey];
-
-  const learning = progressiveResults(progress, countries);
-  const stageIndex = PROGRESSIVE_STAGES.indexOf(learning.stage);
-  const learningTotal = PROGRESSIVE_STAGES.length * PROGRESSIVE_TIER_SIZE;
-  const introducedPercent = Math.round((learning.seen / learningTotal) * 100);
-  const isNewLearner = learning.seen === 0;
-
-  const moreModes: { label: string; desc: string; icon: IconName; onClick: () => void }[] = [
-    { label: "Challenge modes", desc: "120s timed or three strikes", icon: "bolt", onClick: () => navigate("/arcade?mode=timed") },
-    { label: "Trivia", desc: "Quick-fire facts", icon: "sparkle", onClick: () => navigate("/trivia") },
-    { label: "Custom test", desc: "Choose your challenge", icon: "target", onClick: () => navigate("/test-setup") },
-    { label: "Decks", desc: "Build practice sets", icon: "star", onClick: () => navigate("/decks") }
-  ];
+  const summary = useMemo(() => atlasSummary(progress, countries), [countries, progress]);
+  const states = useMemo(() => atlasCountryStates(progress, countries), [countries, progress]);
+  const prompt = paintingPrompt(summary);
+  const dailyResult = progress.daily.history[dateKey()];
+  const streak = displayStreak(progress);
+  const streakLabel = `${streak} ${streak === 1 ? "day" : "days"}`;
 
   return (
-    <div className="px-5 pb-5 pt-5">
-      <header className="mb-5 flex items-start justify-between gap-4">
-        <div>
-          <p className="section-label">Your world flag journey</p>
-          <h1 className="screen-title mt-1">Learn every flag</h1>
-          <p className="mt-1 text-sm font-medium text-muted">Four focused stages. Smart repetition. Lasting recall.</p>
-        </div>
-        <div className="flex shrink-0 items-center gap-1.5 rounded-[22px] border border-line bg-surface px-3.5 py-1.5 text-[17px] font-bold text-accent">
-          <Icon name="flame" size={17} />
-          {progress.streak}
-        </div>
-      </header>
-
-      <section className="relative mb-4 overflow-hidden rounded-[26px] bg-primary p-5 text-white shadow-card-lg">
-        <span className="wl-dots absolute inset-0 opacity-90" />
-        <div className="relative">
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-white/75">{isNewLearner ? "Start here" : "Current stage"}</p>
-          <h2 className="mt-2 font-display text-[30px] font-semibold leading-tight">
-            {PROGRESSIVE_STAGE_LABELS[learning.stage]}
-          </h2>
-          <p className="mt-1 text-sm font-semibold text-white/80">
-            Flags {stageIndex * PROGRESSIVE_TIER_SIZE + 1}–{(stageIndex + 1) * PROGRESSIVE_TIER_SIZE} · mistakes repeat until they stick
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-center lg:gap-12 lg:px-12 lg:py-10">
+      <section className="relative h-[min(490px,56dvh)] overflow-hidden lg:order-2 lg:h-auto lg:overflow-visible">
+        <header className="relative z-10 flex h-16 items-center justify-between px-5 lg:hidden">
+          <p className="font-display text-[26px] font-extrabold tracking-[-0.03em] text-ink">flaggo</p>
+          <p className="flex h-9 items-center gap-1.5 rounded-[18px] bg-surface px-3 text-[15px] font-bold text-ink shadow-card">
+            <Icon name="flame" size={16} className="text-accentDeep" />
+            <span className="sr-only">Streak: </span>
+            {streakLabel}
           </p>
-          <button onClick={() => navigate("/arcade?mode=progressive&start=1")} className="btn-inverse mt-5 w-full">
-            <Icon name="learn" size={19} /> {isNewLearner ? "Start learning" : "Continue learning"}
-          </button>
-
-          <div className="mt-5 border-t border-white/20 pt-4">
-            <div className="flex items-end justify-between gap-4">
-              <div>
-                <span className="font-display text-3xl font-semibold">{learning.seen}</span>
-                <span className="text-sm font-bold text-white/75"> / {learningTotal} introduced</span>
-              </div>
-              <span className="text-sm font-bold text-white/80">{learning.mastered} mastered</span>
-            </div>
-            <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/20">
-              <div className="h-full rounded-full bg-white transition-all duration-500" style={{ width: `${introducedPercent}%` }} />
-            </div>
-          </div>
+        </header>
+        <div className="absolute left-1/2 top-[62px] w-[470px] -translate-x-1/2 lg:static lg:mx-auto lg:w-full lg:max-w-[760px] lg:translate-x-0">
+          <Suspense fallback={<div className="aspect-square w-full rounded-full bg-map" />}>
+            <AtlasGlobe
+              interactive
+              countries={countries}
+              states={states}
+              label={`Your globe: ${summary.painted} of ${summary.total} flags painted, ${summary.learning} still being learned.`}
+            />
+          </Suspense>
         </div>
       </section>
 
-      <button
-        onClick={() => navigate("/daily")}
-        className="mb-6 flex w-full items-center gap-3 rounded-[20px] border border-line bg-surface p-4 text-left shadow-card"
-      >
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-accent/15 text-accentDeep">
-          <Icon name="today" size={22} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-display text-lg font-semibold text-ink">Daily challenge</span>
-          <span className="block text-[13px] font-medium text-muted">
-            {dailyResult ? `${dailyResult.score}/${dailyResult.total} today · play again` : `${DAILY_QUESTION_COUNT} mixed questions · about 90 seconds`}
-          </span>
-        </span>
-        <Icon name="chevron" size={18} className="shrink-0 text-muted" />
-      </button>
+      <section className="relative z-10 -mt-7 flex flex-col gap-3.5 rounded-t-[28px] bg-paper px-5 pb-5 pt-5 lg:order-1 lg:mt-0 lg:gap-[22px] lg:rounded-none lg:bg-transparent lg:p-0">
+        <p className="hidden items-center gap-2 text-lg font-bold text-ink lg:flex">
+          <Icon name="flame" size={18} className="text-accentDeep" />
+          {streak} day streak
+        </p>
+        <div className="flex items-end gap-2.5 lg:flex-col lg:items-start">
+          <h1 className="font-display text-[64px] font-extrabold leading-[0.86] tracking-[-0.04em] text-ink lg:text-[7rem]">
+            {summary.painted}
+          </h1>
+          <p className="text-[15px] font-medium leading-tight text-muted lg:text-xl">
+            <span className="block">of {summary.total} flags painted</span>
+            <span className="block">{summary.stageLabel} stage</span>
+          </p>
+        </div>
+        <div
+          role="img"
+          aria-label={`${summary.percent} percent of flags painted`}
+          className="h-2 overflow-hidden rounded bg-track"
+        >
+          <div className="h-full rounded bg-bar transition-all duration-500" style={{ width: `${summary.percent}%` }} />
+        </div>
 
-      <button
-        disabled
-        className="mb-6 flex w-full cursor-not-allowed items-center gap-3 rounded-[20px] bg-gradient-to-r from-sky-400 to-indigo-400 p-4 text-left text-white opacity-80 shadow-card-lg"
-      >
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/20 text-2xl">🧒</span>
-        <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-2">
-            <span className="block font-display text-lg font-semibold">Kids Mode</span>
-            <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.1em]">
-              Coming soon
+        <Link
+          to="/arcade?mode=progressive&start=1"
+          className="flex min-h-[66px] items-center justify-between gap-3 rounded-[18px] bg-accent px-5 py-2 text-onAccent transition-transform active:scale-[0.99] lg:min-h-[76px]"
+        >
+          <span>
+            <span className="block font-display text-[21px] font-extrabold tracking-[-0.01em]">{prompt.title}</span>
+            <span className="block text-sm font-semibold">{prompt.detail}</span>
+          </span>
+          <Icon name="arrow" size={22} weight="bold" />
+        </Link>
+
+        <div className="grid grid-cols-2 gap-2.5">
+          <Link to="/daily" className="flex min-h-[68px] flex-col justify-center rounded-2xl bg-surface px-3.5 py-2 shadow-card">
+            <span className="text-base font-bold text-ink">Daily challenge</span>
+            <span className="text-[13px] font-medium text-muted">
+              {dailyResult ? `${dailyResult.score}/${dailyResult.total} today` : `${DAILY_QUESTION_COUNT} questions, not played`}
             </span>
-          </span>
-          <span className="block text-[13px] font-medium text-white/85">Big flags, sounds & stickers for ages 3–8</span>
-        </span>
-      </button>
+          </Link>
+          <Link to="/kids" className="flex min-h-[68px] flex-col justify-center rounded-2xl bg-surface px-3.5 py-2 shadow-card">
+            <span className="text-base font-bold text-ink">Kids Mode</span>
+            <span className="text-[13px] font-medium text-muted">Play with a kid</span>
+          </Link>
+        </div>
 
-      <h2 className="mb-2.5 font-display text-xl font-semibold text-ink">More ways to play</h2>
-      <div className="grid grid-cols-2 gap-3">
-        {moreModes.map((item, index) => (
-          <Tile key={item.label} {...item} wide={moreModes.length % 2 === 1 && index === moreModes.length - 1} />
-        ))}
-      </div>
+        <section className="hidden lg:block">
+          <h2 className="section-label mb-3">Your four stages</h2>
+          <AtlasStages tiers={summary.tiers} />
+        </section>
+      </section>
     </div>
-  );
-}
-
-function Tile({ label, desc, icon, onClick, wide = false }: { label: string; desc: string; icon: IconName; onClick: () => void; wide?: boolean }) {
-  return (
-    <button onClick={onClick} className={`rounded-[18px] border border-line bg-paper p-3.5 text-left shadow-card ${wide ? "col-span-2" : ""}`}>
-      <Icon name={icon} size={22} className="text-primary" />
-      <span className="mt-2 block font-semibold text-ink">{label}</span>
-      <span className="block text-[13px] font-medium text-muted">{desc}</span>
-    </button>
   );
 }

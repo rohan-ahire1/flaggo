@@ -10,6 +10,7 @@ import { BRAND } from "../config/brand";
 import { supabase } from "../lib/supabase";
 import { isSfxEnabled, setSfxEnabled } from "../lib/sfx";
 import { isSyntheticEmail } from "../lib/username";
+import { displayStreak } from "@flaggo/core/utils/date";
 import { useGame } from "../state/GameProvider";
 import { BADGES } from "@flaggo/core/game/badges";
 import { parseReviewKey } from "@flaggo/core/types/topic";
@@ -30,22 +31,22 @@ export default function ProfileScreen() {
   }, []);
   const stats: { label: string; value: number; icon: IconName; color: string }[] = [
     { label: "XP", value: progress.xp, icon: "bolt", color: "text-primary" },
-    { label: "Streak", value: progress.streak, icon: "flame", color: "text-accentDeep" },
+    { label: "Streak", value: displayStreak(progress), icon: "flame", color: "text-accentDeep" },
     { label: "Coins", value: progress.coins, icon: "coin", color: "text-accentDeep" },
     { label: "Flags seen", value: Object.keys(progress.review).filter((key) => parseReviewKey(key).topic === "flag").length, icon: "globe", color: "text-success" }
   ];
   return (
     <main className="p-5">
-      <section className="relative overflow-hidden rounded-[28px] bg-paper p-6 text-center shadow-card-lg">
+      <section className="relative overflow-hidden rounded-[28px] bg-surface p-6 text-center shadow-card-lg">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-primary" />
-        <div className="relative mx-auto grid h-24 w-24 place-items-center rounded-full bg-primary text-white shadow-button ring-4 ring-paper">
+        <div className="relative mx-auto grid h-24 w-24 place-items-center rounded-full bg-primary text-onPrimary shadow-button ring-4 ring-paper">
           <Icon name="user" size={48} />
         </div>
         <h1 className="mt-4 screen-title">{BRAND.name} learner</h1>
         <p className="font-bold text-muted">{synthetic ? "Username account · no email" : userEmail ?? "Sign in to sync progress"}</p>
       </section>
 
-      <section className="mt-5 rounded-[22px] border border-line bg-paper p-4 shadow-card">
+      <section className="mt-5 rounded-[22px] border border-line bg-surface p-4 shadow-card">
         <div className="flex items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-lg font-semibold">Account</h2>
@@ -62,7 +63,7 @@ export default function ProfileScreen() {
         {synthetic && <AddRecoveryEmail />}
       </section>
 
-      <section className="mt-5 rounded-[22px] border border-line bg-paper p-4 shadow-card">
+      <section className="mt-5 rounded-[22px] border border-line bg-surface p-4 shadow-card">
         <h2 className="text-xs font-bold uppercase tracking-[0.1em] text-muted">Appearance — Theme</h2>
         <p className="mb-3 mt-1 text-sm font-medium text-muted">Re-themes every screen instantly.</p>
         <ThemeSwitcher />
@@ -82,7 +83,7 @@ export default function ProfileScreen() {
         </label>
       </section>
 
-      <section className="mt-5 rounded-[22px] border border-line bg-paper p-4 shadow-card">
+      <section className="mt-5 rounded-[22px] border border-line bg-surface p-4 shadow-card">
         <h2 className="font-display text-lg font-semibold">Install {BRAND.name}</h2>
         {isStandalone ? (
           <p className="mt-1 text-sm font-bold text-success">Installed ✓</p>
@@ -95,10 +96,10 @@ export default function ProfileScreen() {
 
       <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
         {stats.map((stat) => (
-          <div key={stat.label} className="rounded-[22px] border border-line bg-paper p-4 shadow-card">
+          <div key={stat.label} className="rounded-[22px] border border-line bg-surface p-4 shadow-card">
             <div className={`flex items-center gap-1.5 ${stat.color}`}>
               <Icon name={stat.icon} size={18} />
-              <span className="font-display text-2xl font-black">{stat.value}</span>
+              <span className="font-display text-2xl font-extrabold">{stat.value}</span>
             </div>
             <div className="mt-0.5 font-bold text-muted">{stat.label}</div>
           </div>
@@ -107,17 +108,17 @@ export default function ProfileScreen() {
 
       <button onClick={() => navigate("/stats")} className="btn-secondary mt-3 w-full">Full stats & region progress</button>
 
-      <section className="mt-5 rounded-[22px] border border-line bg-paper p-4 shadow-card">
+      <section className="mt-5 rounded-[22px] border border-line bg-surface p-4 shadow-card">
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 className="font-display text-lg font-semibold">Achievements</h2>
-          <span className="rounded-full bg-surface px-3 py-1 text-xs font-bold text-muted">{earnedCount} of {BADGES.length}</span>
+          <span className="rounded-full bg-surface2 px-3 py-1 text-xs font-bold text-muted">{earnedCount} of {BADGES.length}</span>
         </div>
         <div className="grid grid-cols-3 gap-2.5 md:grid-cols-6">
           {BADGES.map((badge) => {
             const earned = earnedBadges.get(badge.id);
             return (
-              <div key={badge.id} className={`rounded-2xl border border-line p-2.5 text-center ${earned ? "bg-paper" : "bg-surface"}`}>
-                <div className={`mx-auto grid h-12 w-12 place-items-center rounded-2xl ${earned ? "bg-primary/10 text-primary" : "bg-paper text-muted opacity-60"}`}>
+              <div key={badge.id} className={`rounded-2xl border border-line p-2.5 text-center ${earned ? "bg-surface" : "bg-surface2"}`}>
+                <div className={`mx-auto grid h-12 w-12 place-items-center rounded-2xl ${earned ? "bg-primary/10 text-primary" : "bg-surface text-muted opacity-60"}`}>
                   <Icon name={badge.icon as IconName} size={23} />
                 </div>
                 <p className={`mt-2 min-h-10 text-sm font-display font-semibold leading-tight ${earned ? "text-ink" : "text-muted"}`}>{badge.name}</p>
@@ -191,7 +192,7 @@ function AddRecoveryEmail() {
           onChange={(event) => setEmail(event.target.value)}
           placeholder="you@example.com"
           autoComplete="email"
-          className="min-w-0 flex-1 rounded-2xl border-2 border-line bg-paper px-4 py-2.5 font-bold outline-none transition focus:border-primary"
+          className="min-w-0 flex-1 rounded-2xl border-2 border-line bg-surface px-4 py-2.5 font-bold outline-none transition focus:border-primary"
         />
         <button disabled={busy || !email.trim()} className="btn-primary">
           Add

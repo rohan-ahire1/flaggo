@@ -56,13 +56,13 @@ export default function AuthCallbackPage() {
   if (recovery) {
     return (
       <main className="grid min-h-screen place-items-center bg-paper p-5">
-        <form onSubmit={submit} className="w-full max-w-sm rounded-[24px] border border-line bg-paper p-6 shadow-card">
+        <form onSubmit={submit} className="w-full max-w-sm rounded-[24px] border border-line bg-surface p-6 shadow-card">
           <h1 className="font-display text-2xl font-semibold">Set a new password</h1>
           <label className="mt-4 block text-sm font-display font-semibold text-muted" htmlFor="new-password">Password</label>
-          <input id="new-password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} minLength={6} className="mt-2 w-full rounded-2xl border-2 border-line bg-paper px-4 py-3 font-bold outline-none focus:border-primary" />
+          <input id="new-password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} minLength={6} className="mt-2 w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 font-bold outline-none focus:border-primary" />
           <label className="mt-3 block text-sm font-display font-semibold text-muted" htmlFor="confirm-password">Confirm password</label>
-          <input id="confirm-password" type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} minLength={6} className="mt-2 w-full rounded-2xl border-2 border-line bg-paper px-4 py-3 font-bold outline-none focus:border-primary" />
-          {status ? <p className="mt-3 rounded-2xl bg-surface p-3 text-sm font-bold text-muted">{status}</p> : null}
+          <input id="confirm-password" type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} minLength={6} className="mt-2 w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 font-bold outline-none focus:border-primary" />
+          {status ? <p className="mt-3 rounded-2xl bg-surface2 p-3 text-sm font-bold text-muted">{status}</p> : null}
           <button disabled={busy} className="btn-primary mt-4 w-full">{busy ? "Saving..." : "Save password"}</button>
         </form>
       </main>
@@ -71,7 +71,7 @@ export default function AuthCallbackPage() {
 
   return (
     <main className="grid min-h-screen place-items-center bg-paper p-5">
-      <section className="rounded-[24px] border border-line bg-paper p-6 text-center shadow-card">
+      <section className="rounded-[24px] border border-line bg-surface p-6 text-center shadow-card">
         <h1 className="font-display text-2xl font-semibold">Signing you in...</h1>
         <p className="mt-2 font-bold text-muted">Your progress sync will start in a moment.</p>
       </section>

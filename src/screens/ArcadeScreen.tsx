@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import FeedbackPanel from "../components/FeedbackPanel";
 import Icon, { type IconName } from "../components/Icon";
-import ProgressBar from "../components/ProgressBar";
 import ProgressiveResults from "../components/ProgressiveResults";
 import QuestionCard from "../components/QuestionCard";
+import RoundHeader from "../components/RoundHeader";
 import RoundResults, { type RoundResultItem } from "../components/RoundResults";
 import { useConfirm } from "../components/ConfirmDialog";
+import { arcadeKey } from "@flaggo/core/types/arcade";
 import type { Country } from "@flaggo/core/types/country";
+import { persistArcadeBest } from "@flaggo/core/utils/arcade";
 import { generateReviewQuestions, type Question } from "@flaggo/core/utils/quiz";
 import {
   PROGRESSIVE_STAGE_LABELS,
@@ -25,6 +27,7 @@ import { trackEvent } from "../lib/analytics";
 import { earnedBadgeResults } from "../lib/badges";
 import { useAppBack } from "../navigation/useAppBack";
 import { useGame } from "../state/GameProvider";
+import { useMastered } from "../state/MasteredProvider";
 
 type PracticeMode = "timed" | "strikes" | "progressive";
 type SetupTab = "practice" | "results";
@@ -66,12 +69,13 @@ function questionSet(countries: Country[], count: number, rng: () => number, opt
 
 export default function ArcadeScreen() {
   const navigate = useNavigate();
-  const goBack = useAppBack("/");
-  const confirm = useConfirm();
   const [searchParams] = useSearchParams();
-  const { countries, progress, setProgress } = useGame();
-  const requestedMode = searchParams.get("mode");
   const shouldAutoStart = searchParams.get("start") === "1";
+  const goBack = useAppBack(shouldAutoStart ? "/" : "/play");
+  const confirm = useConfirm();
+  const { countries, progress, setProgress } = useGame();
+  const mastered = useMastered();
+  const requestedMode = searchParams.get("mode");
   const autoStartHandled = useRef(false);
   const initialMode: PracticeMode = requestedMode === "progressive" || requestedMode === "strikes" ? requestedMode : "timed";
   const [mode, setMode] = useState<PracticeMode>(initialMode);
@@ -96,6 +100,7 @@ export default function ArcadeScreen() {
   const learning = progressiveResults(progress, countries);
   const learningStageIndex = PROGRESSIVE_STAGES.indexOf(learning.stage);
   const viewingLearningResults = mode === "progressive" && setupTab === "results";
+  const bestScore = (item: "timed" | "strikes") => Math.max(progress.arcade[arcadeKey(item, "flag")] ?? 0, currentProgress.arcade[arcadeKey(item, "flag")] ?? 0);
 
   useEffect(() => {
     if (!running || done || mode !== "timed") return;
@@ -151,6 +156,7 @@ export default function ArcadeScreen() {
     if (!question || feedback || done) return;
     let next = updateReviewState(question.correctCountry.code, "flag", ok, currentProgress);
     if (ok) next = { ...next, xp: next.xp + 10 };
+    mastered.note(currentProgress, next, question.correctCountry.code, "flag", ok ? 10 : 0);
     setCurrentProgress(next);
     setProgress(next);
     setAnswers((value) => [...value, ok]);
@@ -178,7 +184,7 @@ export default function ArcadeScreen() {
   function finish(finalAnswers = answers) {
     if (done) return;
     const finalScore = finalAnswers.filter(Boolean).length;
-    let next = currentProgress;
+    let next = mode === "progressive" ? currentProgress : persistArcadeBest(currentProgress, mode, "flag", finalScore);
     const newIds = evaluateBadges(next, countries, { kind: "review", score: finalScore, total: finalAnswers.length });
     if (newIds.length) next = awardBadges(next, newIds);
     setEarnedBadgeIds(newIds);
@@ -191,12 +197,19 @@ export default function ArcadeScreen() {
       "practice_mode_complete",
       mode === "progressive" ? { mode, score: finalScore, total: finalAnswers.length, stage } : { mode, score: finalScore, total: finalAnswers.length }
     );
+    mastered.release(() => undefined);
+  }
+
+  function advance() {
+    if ((mode === "strikes" && mistakes >= STRIKE_LIMIT) || index >= questions.length - 1) finish(answers);
+    else setIndex((value) => value + 1);
   }
 
   function continueNext() {
     setFeedback(null);
-    if ((mode === "strikes" && mistakes >= STRIKE_LIMIT) || index >= questions.length - 1) finish(answers);
-    else setIndex((value) => value + 1);
+    // The clock keeps running in a timed round, so its moments wait for the end.
+    if (mode === "timed") advance();
+    else mastered.release(advance);
   }
 
   async function closeRound() {
@@ -208,11 +221,18 @@ export default function ArcadeScreen() {
         destructive: true
       });
       if (!ok) return;
+      if (mode !== "progressive") {
+        const next = persistArcadeBest(currentProgress, mode, "flag", score);
+        setCurrentProgress(next);
+        setProgress(next);
+      }
     }
     setRunning(false);
     setQuestions([]);
     setFeedback(null);
-    if (shouldAutoStart) goBack();
+    mastered.release(() => {
+      if (shouldAutoStart) goBack();
+    });
   }
 
   function returnToSetup(tab: SetupTab = "practice") {
@@ -250,9 +270,9 @@ export default function ArcadeScreen() {
 
   if (done) {
     const caption = mode === "timed"
-      ? `${items.length} flags attempted in 120 seconds`
+      ? `${items.length} flags attempted in 120 seconds · Best ${bestScore(mode)}`
       : mode === "strikes"
-        ? `${Math.min(mistakes, STRIKE_LIMIT)} of ${STRIKE_LIMIT} strikes used`
+        ? `${Math.min(mistakes, STRIKE_LIMIT)} of ${STRIKE_LIMIT} strikes used · Best ${bestScore(mode)}`
         : `${PROGRESSIVE_STAGE_LABELS[stage]} · missed flags were repeated`;
     return (
       <RoundResults
@@ -310,17 +330,19 @@ export default function ArcadeScreen() {
                 }}
                 aria-pressed={active}
                 className={`flex items-center gap-3.5 rounded-[20px] border-2 p-3.5 text-left transition-all ${
-                  active ? "border-primary bg-primary text-white shadow-card" : "border-line bg-paper text-ink shadow-card"
+                  active ? "border-primary bg-primary text-onPrimary shadow-card" : "border-line bg-paper text-ink shadow-card"
                 }`}
               >
-                <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${active ? "bg-white/15" : "bg-surface text-primary"}`}>
+                <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${active ? "bg-onPrimary/15" : "bg-surface2 text-primary"}`}>
                   <Icon name={meta.icon} size={23} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-display text-[18px] font-semibold">{meta.label}</span>
-                  <span className={`mt-0.5 block text-[12.5px] font-semibold leading-tight ${active ? "text-white/80" : "text-muted"}`}>{meta.desc}</span>
+                  <span className={`mt-0.5 block text-[12.5px] font-semibold leading-tight ${active ? "text-onPrimary/80" : "text-muted"}`}>
+                    {meta.desc}{item !== "progressive" && bestScore(item) > 0 ? ` Best ${bestScore(item)}.` : ""}
+                  </span>
                 </span>
-                <Icon name="chevron" size={16} className={active ? "text-white/70" : "text-muted"} />
+                <Icon name="chevron" size={16} className={active ? "text-onPrimary/70" : "text-muted"} />
               </button>
             );
           })}
@@ -336,7 +358,7 @@ export default function ArcadeScreen() {
           />
         ) : mode === "progressive" ? (
           <>
-            <section className="mt-5 rounded-[24px] border border-line bg-surface p-4 shadow-card">
+            <section className="mt-5 rounded-[24px] border border-line bg-surface2 p-4 shadow-card">
               <div className="flex items-end justify-between gap-3">
                 <div>
                   <p className="section-label">Your learning path</p>
@@ -360,7 +382,7 @@ export default function ArcadeScreen() {
                       key={tier}
                       className={`flex items-center gap-3 rounded-[18px] border-2 p-3 ${
                         current
-                          ? "border-primary bg-primary text-white shadow-card"
+                          ? "border-primary bg-primary text-onPrimary shadow-card"
                           : complete
                             ? "border-success/30 bg-success/10 text-ink"
                             : "border-line bg-paper text-muted"
@@ -368,18 +390,18 @@ export default function ArcadeScreen() {
                     >
                       <span
                         className={`grid h-9 w-9 shrink-0 place-items-center rounded-full font-display text-sm font-semibold ${
-                          current ? "bg-white/15 text-white" : complete ? "bg-success/15 text-success" : "bg-surface"
+                          current ? "bg-onPrimary/15 text-onPrimary" : complete ? "bg-success/15 text-success" : "bg-surface2"
                         }`}
                       >
                         {complete ? <Icon name="check" size={16} /> : locked ? <Icon name="lock" size={15} /> : position + 1}
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block font-display text-[17px] font-semibold">{PROGRESSIVE_STAGE_LABELS[tier]}</span>
-                        <span className={`block text-xs font-bold ${current ? "text-white/75" : "text-muted"}`}>
+                        <span className={`block text-xs font-bold ${current ? "text-onPrimary/75" : "text-muted"}`}>
                           Flags {position * PROGRESSIVE_TIER_SIZE + 1}–{(position + 1) * PROGRESSIVE_TIER_SIZE}
                         </span>
                       </span>
-                      <span className={`shrink-0 text-xs font-bold ${current ? "text-white/85" : complete ? "text-success" : "text-muted"}`}>
+                      <span className={`shrink-0 text-xs font-bold ${current ? "text-onPrimary/85" : complete ? "text-success" : "text-muted"}`}>
                         {complete ? "Complete" : locked ? "Locked" : `${result.seen}/${result.total}`}
                       </span>
                     </div>
@@ -404,7 +426,7 @@ export default function ArcadeScreen() {
           </>
         ) : (
           <>
-            <section className="mt-5 rounded-[22px] border border-line bg-surface p-4">
+            <section className="mt-5 rounded-[22px] border border-line bg-surface2 p-4">
               <p className="section-label">How it works</p>
               <p className="mt-1 font-semibold leading-relaxed text-ink">{MODE_META[mode].detail}</p>
             </section>
@@ -419,11 +441,6 @@ export default function ArcadeScreen() {
     );
   }
 
-  const headerValue = mode === "timed"
-    ? ((TIMED_SECONDS - remaining) / TIMED_SECONDS) * 100
-    : mode === "strikes"
-      ? (Math.min(mistakes, STRIKE_LIMIT) / STRIKE_LIMIT) * 100
-      : (index / Math.max(questions.length, 1)) * 100;
   const headerStatus = mode === "timed"
     ? `${remaining}s`
     : mode === "strikes"
@@ -431,20 +448,18 @@ export default function ArcadeScreen() {
       : `${index + 1}/${questions.length}`;
 
   return (
-    <main className="min-h-screen bg-paper">
-      <header className="sticky top-0 z-20 bg-paper/85 p-4 backdrop-blur-md">
-        <p className="mb-2.5 text-center font-display text-[13px] font-bold uppercase tracking-wide text-muted">{MODE_META[mode].label}</p>
-        <div className="flex items-center gap-3">
-          <button onClick={() => void closeRound()} className="icon-btn shrink-0" aria-label="End practice">
-            <Icon name="close" size={20} />
-          </button>
-          <div className="flex-1"><ProgressBar value={headerValue} /></div>
-          <span className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-display font-bold ${mode === "strikes" && mistakes >= 2 ? "bg-error/10 text-error" : "text-muted"}`}>
-            {headerStatus}
-          </span>
-        </div>
-      </header>
-      <section key={question?.id ?? index} className="animate-fade-in p-5">
+    <main className="round-screen">
+      <RoundHeader
+        exitLabel="End practice"
+        onExit={() => void closeRound()}
+        index={mode === "progressive" ? index : undefined}
+        total={mode === "progressive" ? questions.length : undefined}
+        value={mode === "timed" ? ((TIMED_SECONDS - remaining) / TIMED_SECONDS) * 100 : mode === "strikes" ? (Math.min(mistakes, STRIKE_LIMIT) / STRIKE_LIMIT) * 100 : undefined}
+        progressLabel={mode === "timed" ? `${remaining} seconds left` : mode === "strikes" ? `${Math.max(0, STRIKE_LIMIT - mistakes)} strikes left` : undefined}
+        status={headerStatus}
+        urgent={mode === "strikes" && mistakes >= 2}
+      />
+      <section key={question?.id ?? index} className="animate-fade-in flex flex-1 flex-col">
         {question && <QuestionCard question={question} disabled={Boolean(feedback)} selectedLabel={feedback?.selectedLabel} onAnswer={answer} />}
       </section>
       {feedback && (

@@ -219,7 +219,7 @@ export default function WorldMap({
           type="button"
           onClick={() => zoom(1.3)}
           aria-label="Zoom in"
-          className="icon-btn pointer-events-auto font-display text-xl font-black text-ink"
+          className="icon-btn pointer-events-auto font-display text-xl font-extrabold text-ink"
         >
           +
         </button>
@@ -227,7 +227,7 @@ export default function WorldMap({
           type="button"
           onClick={() => zoom(1 / 1.3)}
           aria-label="Zoom out"
-          className="icon-btn pointer-events-auto font-display text-xl font-black text-ink"
+          className="icon-btn pointer-events-auto font-display text-xl font-extrabold text-ink"
         >
           -
         </button>

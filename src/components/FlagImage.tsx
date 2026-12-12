@@ -22,9 +22,9 @@ export default function FlagImage({ code, name, src, className = "", imgClassNam
     // very wide bar) stay a sane size instead of blowing up the layout. Rounding the
     // <img> itself rounds the actual flag corners to match the UI.
     return (
-      <div className={`flex items-center justify-center ${framed ? "rounded-2xl border border-line bg-paper p-2" : ""} ${className}`}>
+      <div className={`flex items-center justify-center ${framed ? "rounded-2xl border border-line bg-surface p-2" : ""} ${className}`}>
         {failed ? (
-          <div className="grid aspect-[3/2] w-full place-items-center rounded-[14px] bg-surface font-display text-lg font-black text-muted">
+          <div className="grid aspect-[3/2] w-full place-items-center rounded-[14px] bg-surface2 font-display text-lg font-extrabold text-muted">
             {code}
           </div>
         ) : (
@@ -43,9 +43,9 @@ export default function FlagImage({ code, name, src, className = "", imgClassNam
 
   const cover = fit === "cover";
   return (
-    <div className={`grid overflow-hidden ${framed ? `rounded-2xl border border-line bg-paper ${cover ? "" : "p-2"}` : ""} ${className}`}>
+    <div className={`grid overflow-hidden ${framed ? `rounded-2xl border border-line bg-surface ${cover ? "" : "p-2"}` : ""} ${className}`}>
       {failed ? (
-        <div className="grid h-full w-full place-items-center rounded-xl bg-surface font-display text-lg font-black text-muted">
+        <div className="grid h-full w-full place-items-center rounded-xl bg-surface2 font-display text-lg font-extrabold text-muted">
           {code}
         </div>
       ) : (

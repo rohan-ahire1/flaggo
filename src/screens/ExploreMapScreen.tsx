@@ -21,17 +21,17 @@ export default function ExploreMapScreen() {
       <h1 className="screen-title">Explore</h1>
       <p className="mt-1 font-bold text-muted">Pan, zoom, and tap a country.</p>
       <div className="mt-5">
-        <Suspense fallback={<div className="h-[68vh] min-h-[420px] animate-pulse rounded-[24px] bg-paper shadow-card" />}>
+        <Suspense fallback={<div className="h-[68vh] min-h-[420px] animate-pulse rounded-[24px] bg-surface shadow-card" />}>
           <WorldMap countries={countries} highlightCode={selected?.code} onCountryTap={setSelectedCode} mapClassName="h-[68vh] min-h-[420px] w-full" />
         </Suspense>
       </div>
       {selected && (
-        <section className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-md animate-slide-up safe-bottom rounded-t-[28px] bg-paper px-5 pt-5 shadow-[0_-18px_40px_rgba(38,50,56,0.18)]">
+        <section className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-md animate-slide-up safe-bottom rounded-t-[28px] bg-surface px-5 pt-5 shadow-[0_-18px_40px_rgba(38,50,56,0.18)]">
           <div className="mb-4 flex items-start gap-4">
-            <FlagImage code={selected.code} name={selected.name} src={selected.flagUrl} className="h-20 w-28 shrink-0 rounded-[18px] bg-paper p-2" />
+            <FlagImage code={selected.code} name={selected.name} src={selected.flagUrl} className="h-20 w-28 shrink-0 rounded-[18px] bg-surface p-2" />
             <div className="min-w-0 flex-1">
               <div className="flex items-start gap-2">
-                <h2 className="min-w-0 flex-1 font-display text-2xl font-black">{selected.name}</h2>
+                <h2 className="min-w-0 flex-1 font-display text-2xl font-extrabold">{selected.name}</h2>
                 <button
                   onClick={() => setSelectedCode(undefined)}
                   aria-label="Close country details"

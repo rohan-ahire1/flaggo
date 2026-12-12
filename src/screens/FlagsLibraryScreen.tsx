@@ -49,20 +49,20 @@ export default function FlagsLibraryScreen() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search flags"
-            className="w-full rounded-2xl border-2 border-line bg-paper py-3 pl-10 pr-4 font-bold outline-none transition focus:border-primary"
+            className="w-full rounded-2xl border-2 border-line bg-surface py-3 pl-10 pr-4 font-bold outline-none transition focus:border-primary"
           />
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <select value={continent} aria-label="Continent" onChange={(event) => setContinent(event.target.value)} className="rounded-2xl border border-line bg-paper p-3 font-bold">
+          <select value={continent} aria-label="Continent" onChange={(event) => setContinent(event.target.value)} className="rounded-2xl border border-line bg-surface p-3 font-bold">
             {["All", "Africa", "Americas", "Asia", "Europe", "Oceania", "Antarctic"].map((value) => <option key={value}>{value}</option>)}
           </select>
-          <select value={difficulty} aria-label="Difficulty" onChange={(event) => setDifficulty(event.target.value)} className="rounded-2xl border border-line bg-paper p-3 font-bold">
+          <select value={difficulty} aria-label="Difficulty" onChange={(event) => setDifficulty(event.target.value)} className="rounded-2xl border border-line bg-surface p-3 font-bold">
             {["All", "easy", "medium", "hard"].map((value) => <option key={value}>{value}</option>)}
           </select>
-          <select value={scope} aria-label="Country scope" onChange={(event) => setScope(event.target.value)} className="rounded-2xl border border-line bg-paper p-3 font-bold">
+          <select value={scope} aria-label="Country scope" onChange={(event) => setScope(event.target.value)} className="rounded-2xl border border-line bg-surface p-3 font-bold">
             {["All", "UN", "Independent", "Territories"].map((value) => <option key={value}>{value}</option>)}
           </select>
-          <select value={sort} aria-label="Sort order" onChange={(event) => setSort(event.target.value)} className="rounded-2xl border border-line bg-paper p-3 font-bold">
+          <select value={sort} aria-label="Sort order" onChange={(event) => setSort(event.target.value)} className="rounded-2xl border border-line bg-surface p-3 font-bold">
             <option value="az">A to Z</option>
             <option value="mastery">Mastery</option>
             <option value="weakest">Weakest</option>
@@ -81,7 +81,7 @@ export default function FlagsLibraryScreen() {
                     event.stopPropagation();
                     setProgress(toggleStarredDeck(progress, country.code, topic));
                   }}
-                  className={`absolute right-2 top-2 z-20 grid h-8 w-8 place-items-center rounded-full border border-line bg-paper shadow-md transition-colors ${starred ? "text-accent" : "text-muted"}`}
+                  className={`absolute right-2 top-2 z-20 grid h-8 w-8 place-items-center rounded-full border border-line bg-surface shadow-md transition-colors ${starred ? "text-accentDeep" : "text-muted"}`}
                   aria-label={starred ? "Remove from starred deck" : "Add to starred deck"}
                   aria-pressed={starred}
                 >
@@ -92,7 +92,7 @@ export default function FlagsLibraryScreen() {
           })}
         </div>
       ) : (
-        <div className="mt-8 rounded-[24px] border border-line bg-paper p-6 text-center shadow-card">
+        <div className="mt-8 rounded-[24px] border border-line bg-surface p-6 text-center shadow-card">
           <Icon name="search" size={34} className="mx-auto text-primary" />
           <h2 className="mt-3 font-display text-xl font-semibold text-ink">No flags match those filters.</h2>
           <p className="mt-1 text-sm font-semibold text-muted">Try broadening the search or reset every filter.</p>

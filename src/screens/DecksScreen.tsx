@@ -11,7 +11,7 @@ import { useGame } from "../state/GameProvider";
 const regions = ["Africa", "Americas", "Asia", "Europe", "Oceania"];
 
 export default function DecksScreen() {
-  const goBack = useAppBack("/review");
+  const goBack = useAppBack("/play");
   const confirm = useConfirm();
   const { countries, progress, setProgress, startDeckPractice } = useGame();
   const [topic, setTopic] = useState<Topic>(progress.selectedTopic);
@@ -69,11 +69,11 @@ export default function DecksScreen() {
         {decks.map((deck) => {
           const size = deckCountries(deck, countries).length;
           return (
-            <div key={`${deck.id}-${deck.topic}`} className="rounded-[22px] border border-line bg-paper p-4 shadow-card">
+            <div key={`${deck.id}-${deck.topic}`} className="rounded-[22px] border border-line bg-surface p-4 shadow-card">
               <div className="flex items-center gap-3">
-                <div className="grid h-12 w-12 place-items-center rounded-2xl bg-accent/20 text-accent"><Icon name={deck.id === STARRED_DECK_ID ? "star" : "library"} /></div>
+                <div className="grid h-12 w-12 place-items-center rounded-2xl bg-accent/20 text-accentDeep"><Icon name={deck.id === STARRED_DECK_ID ? "star" : "library"} /></div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-display text-xl font-black">{deck.name}</p>
+                  <p className="truncate font-display text-xl font-extrabold">{deck.name}</p>
                   <p className="font-bold text-muted">{size} countries</p>
                 </div>
               </div>
@@ -85,7 +85,7 @@ export default function DecksScreen() {
           );
         })}
         {!decks.length && (
-          <div className="rounded-[24px] border border-line bg-paper p-6 text-center shadow-card">
+          <div className="rounded-[24px] border border-line bg-surface p-6 text-center shadow-card">
             <Icon name="library" size={36} className="mx-auto text-primary" />
             <h2 className="mt-3 font-display text-xl font-semibold">Build your first deck</h2>
             <p className="mt-1 text-sm font-semibold text-muted">Create a focused set for the countries you want to drill.</p>
@@ -94,8 +94,8 @@ export default function DecksScreen() {
         )}
       </section>
 
-      <section ref={buildersRef} className="mt-6 rounded-[24px] bg-paper p-4 shadow-card">
-        <h2 className="font-display text-xl font-black">Quick builders</h2>
+      <section ref={buildersRef} className="mt-6 rounded-[24px] bg-surface p-4 shadow-card">
+        <h2 className="font-display text-xl font-extrabold">Quick builders</h2>
         <button onClick={createWeak} className="btn-primary mt-3 w-full">Weak countries</button>
         <div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-3">
           {regions.map((region, index) => (
@@ -110,8 +110,8 @@ export default function DecksScreen() {
         </div>
       </section>
 
-      <section className="mt-6 rounded-[24px] bg-paper p-4 shadow-card">
-        <h2 className="font-display text-xl font-black">Manual deck</h2>
+      <section className="mt-6 rounded-[24px] bg-surface p-4 shadow-card">
+        <h2 className="font-display text-xl font-extrabold">Manual deck</h2>
         <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Deck name" className="mt-3 w-full rounded-2xl border border-line p-3 font-bold" />
         <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search countries" className="mt-3 w-full rounded-2xl border border-line p-3 font-bold" />
         <div className="mt-3 grid max-h-64 gap-2 overflow-y-auto">
@@ -121,7 +121,7 @@ export default function DecksScreen() {
               <button
                 key={country.code}
                 onClick={() => setSelected((value) => (active ? value.filter((code) => code !== country.code) : [...value, country.code]))}
-                className={`rounded-2xl border p-3 text-left font-display font-black ${active ? "border-primary bg-primary/10 text-primaryDark" : "border-line"}`}
+                className={`rounded-2xl border p-3 text-left font-display font-extrabold ${active ? "border-primary bg-primary/10 text-primaryDark" : "border-line"}`}
               >
                 {country.name}
               </button>

@@ -10,7 +10,7 @@ export default function FlagCard({ country, review, onClick }: { country: Countr
   const content = (
     <>
       {mastered && (
-        <span className="absolute right-2 top-2 z-10 grid h-7 w-7 place-items-center rounded-full bg-accent text-white shadow-md">
+        <span className="absolute right-2 top-2 z-10 grid h-7 w-7 place-items-center rounded-full bg-accent text-onAccent shadow-md">
           <Icon name="star" size={15} />
         </span>
       )}
@@ -18,7 +18,7 @@ export default function FlagCard({ country, review, onClick }: { country: Countr
       <div className="truncate font-display font-semibold leading-tight">{country.name}</div>
       {country.capital && <div className="truncate text-xs font-bold text-primary">{country.capital}</div>}
       <div className="text-xs font-bold capitalize text-muted">{country.continent} · {country.difficulty}</div>
-      <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface">
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface2">
         <div
           className={`h-full rounded-full transition-all duration-500 ${mastered ? "bg-accent" : "bg-primary"}`}
           style={{ width: `${mastery}%` }}
