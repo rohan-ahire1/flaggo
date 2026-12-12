@@ -3,15 +3,17 @@ import { APP_TABS, hasAppChrome, tabForPath } from "./appNavigation";
 
 describe("app navigation hierarchy", () => {
   it.each([
-    ["/", "learn"],
-    ["/review", "review"],
-    ["/test-setup", "review"],
-    ["/map", "review"],
-    ["/decks", "review"],
-    ["/library", "library"],
-    ["/map/explore", "library"],
-    ["/profile", "profile"],
-    ["/stats", "profile"]
+    ["/", "home"],
+    ["/play", "play"],
+    ["/test-setup", "play"],
+    ["/map", "play"],
+    ["/decks", "play"],
+    ["/learn", "learn"],
+    ["/atlas", "atlas"],
+    ["/library", "atlas"],
+    ["/map/explore", "atlas"],
+    ["/you", "you"],
+    ["/stats", "you"]
   ])("assigns %s to the %s tab", (pathname, tab) => {
     expect(tabForPath(pathname)?.id).toBe(tab);
   });
@@ -41,7 +43,7 @@ describe("app navigation hierarchy", () => {
   });
 
   it("has one canonical destination per tab", () => {
-    expect(APP_TABS.map((tab) => tab.to)).toEqual(["/", "/review", "/library", "/profile"]);
+    expect(APP_TABS.map((tab) => tab.to)).toEqual(["/", "/play", "/learn", "/atlas", "/you"]);
     expect(new Set(APP_TABS.map((tab) => tab.to)).size).toBe(APP_TABS.length);
   });
 });

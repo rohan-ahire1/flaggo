@@ -1,5 +1,6 @@
 import type { SVGProps } from "react";
 import {
+  ArrowRightIcon,
   BookOpenIcon,
   BooksIcon,
   CalendarDotsIcon,
@@ -13,6 +14,7 @@ import {
   GlobeHemisphereWestIcon,
   GraduationCapIcon,
   HeartIcon,
+  HouseIcon,
   type Icon as PhosphorIcon,
   LightningIcon,
   LockIcon,
@@ -55,7 +57,9 @@ export type IconName =
   | "flag"
   | "book"
   | "user"
-  | "pin";
+  | "pin"
+  | "home"
+  | "arrow";
 
 type Props = SVGProps<SVGSVGElement> & {
   name: IconName;
@@ -98,7 +102,9 @@ const GLYPH: Record<IconName, PhosphorIcon> = {
   flag: FlagIcon,
   book: BookOpenIcon,
   user: UserIcon,
-  pin: MapPinIcon
+  pin: MapPinIcon,
+  home: HouseIcon,
+  arrow: ArrowRightIcon
 };
 
 const ICON_SCALE = 1.15;

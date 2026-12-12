@@ -1,7 +1,7 @@
 import type { IconName } from "../components/Icon";
 
 export type AppTab = {
-  id: "learn" | "review" | "library" | "profile";
+  id: "home" | "play" | "learn" | "atlas" | "you";
   to: string;
   label: string;
   icon: IconName;
@@ -12,10 +12,11 @@ export type AppTab = {
 // history replacement, so browser Back never cycles through previously tapped
 // tabs like a stack of modal screens.
 export const APP_TABS: AppTab[] = [
-  { id: "learn", to: "/", label: "Learn", icon: "flag", paths: ["/"] },
-  { id: "review", to: "/review", label: "Review", icon: "review", paths: ["/review", "/test-setup", "/map", "/decks"] },
-  { id: "library", to: "/library", label: "Flags", icon: "library", paths: ["/library", "/map/explore"] },
-  { id: "profile", to: "/profile", label: "You", icon: "user", paths: ["/profile", "/stats"] }
+  { id: "home", to: "/", label: "Home", icon: "home", paths: ["/"] },
+  { id: "play", to: "/play", label: "Play", icon: "play", paths: ["/play", "/test-setup", "/map", "/decks"] },
+  { id: "learn", to: "/learn", label: "Learn", icon: "book", paths: ["/learn"] },
+  { id: "atlas", to: "/atlas", label: "Atlas", icon: "globe", paths: ["/atlas", "/library", "/map/explore"] },
+  { id: "you", to: "/you", label: "You", icon: "user", paths: ["/you", "/stats"] }
 ];
 
 const IMMERSIVE_PATHS = [

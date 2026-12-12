@@ -9,7 +9,7 @@ export function isTabPath(pathname: string, paths: string[]) {
 export default function BottomNav() {
   const { pathname } = useLocation();
   return (
-    <nav className="safe-bottom z-30 flex shrink-0 justify-around border-t border-line bg-paper px-2 pt-2 shadow-[0_-10px_30px_rgba(20,30,40,0.06)]">
+    <nav aria-label="Main" className="safe-bottom z-30 grid shrink-0 grid-cols-5 border-t border-line bg-paper px-2 lg:hidden">
       {APP_TABS.map((tab) => {
         const isActive = isTabPath(pathname, tab.paths);
         return (
@@ -18,13 +18,11 @@ export default function BottomNav() {
             to={tab.to}
             replace
             aria-current={isActive ? "page" : undefined}
-            className={`flex min-w-[64px] flex-col items-center gap-1 rounded-2xl border-2 px-2 py-1 text-[11px] font-display font-semibold transition-all active:scale-95 ${
-              isActive ? "border-accent text-accentDeep" : "border-transparent text-muted"
+            className={`flex min-h-[66px] flex-col items-center justify-center gap-[3px] text-xs font-semibold transition-colors ${
+              isActive ? "text-accentDeep" : "text-muted"
             }`}
           >
-            <span className="grid h-[30px] w-[46px] place-items-center transition-colors duration-200">
-              <Icon name={tab.icon} size={21} weight={isActive ? "fill" : "duotone"} />
-            </span>
+            <Icon name={tab.icon} size={21} weight={isActive ? "fill" : "regular"} />
             {tab.label}
           </Link>
         );

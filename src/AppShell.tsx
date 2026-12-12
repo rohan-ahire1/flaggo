@@ -6,6 +6,7 @@ import { ThemeProvider } from "./theme/ThemeProvider";
 import { AuthProvider } from "./auth/AuthProvider";
 import { ConfirmProvider } from "./components/ConfirmDialog";
 import { InstallPromptProvider } from "./components/InstallPromptProvider";
+import { MasteredProvider } from "./state/MasteredProvider";
 import { GameProvider } from "./state/GameProvider";
 import AuthCallbackPage from "./pages/AuthCallbackPage";
 import { PrivacyPage, TermsPage } from "./pages/LegalPages";
@@ -30,6 +31,8 @@ const DailyChallengeScreen = lazy(() => import("./screens/DailyChallengeScreen")
 const ArcadeScreen = lazy(() => import("./screens/ArcadeScreen"));
 const DecksScreen = lazy(() => import("./screens/DecksScreen"));
 const TriviaScreen = lazy(() => import("./screens/TriviaScreen"));
+const PlayScreen = lazy(() => import("./screens/PlayScreen"));
+const AtlasScreen = lazy(() => import("./screens/AtlasScreen"));
 const KidsHomeScreen = lazy(() => import("./screens/kids/KidsHomeScreen"));
 const ContinentScreen = lazy(() => import("./screens/kids/ContinentScreen"));
 const LearnFlagsScreen = lazy(() => import("./screens/kids/LearnFlagsScreen"));
@@ -62,16 +65,20 @@ export default function AppShell() {
         <ConfirmProvider>
         <InstallPromptProvider>
         <GameProvider>
+          <MasteredProvider>
           <PageTracker />
           <Routes>
             <Route element={<AppLayout />}>
               <Route path="/" element={<HomeScreen />} />
               <Route path="/welcome" element={<WelcomeScreen />} />
               <Route path="/learn/*" element={<Navigate to="/" replace />} />
-              <Route path="/review" element={<ReviewScreen />} />
+              <Route path="/play" element={<PlayScreen />} />
+              <Route path="/learn" element={<ReviewScreen />} />
+              <Route path="/atlas" element={<AtlasScreen />} />
+              <Route path="/review" element={<Navigate to="/learn" replace />} />
               <Route path="/review/flashcards" element={<RoundRoute><FlashcardsScreen /></RoundRoute>} />
               <Route path="/review/play" element={<RoundRoute><ReviewRoundScreen /></RoundRoute>} />
-              <Route path="/lesson" element={<Navigate to="/review" replace />} />
+              <Route path="/lesson" element={<Navigate to="/learn" replace />} />
               <Route path="/test-setup" element={<TestSetupScreen />} />
               <Route path="/test" element={<RoundRoute><FlagTestScreen /></RoundRoute>} />
               <Route path="/daily" element={<DailyChallengeScreen />} />
@@ -89,13 +96,15 @@ export default function AppShell() {
               <Route path="/kids/match/:region" element={<RoundRoute><FlagMatchScreen /></RoundRoute>} />
               <Route path="/kids/stickers" element={<StickerBookScreen />} />
               <Route path="/stats" element={<StatsScreen />} />
-              <Route path="/profile" element={<ProfileScreen />} />
+              <Route path="/you" element={<ProfileScreen />} />
+              <Route path="/profile" element={<Navigate to="/you" replace />} />
             </Route>
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/auth/callback" element={<AuthCallbackPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
+          </MasteredProvider>
         </GameProvider>
         </InstallPromptProvider>
         </ConfirmProvider>

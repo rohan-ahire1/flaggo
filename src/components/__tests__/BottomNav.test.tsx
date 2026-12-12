@@ -16,31 +16,31 @@ function Harness() {
 }
 
 describe("BottomNav", () => {
-  it("uses the home screen as the single Learn destination", () => {
+  it("uses the home screen as the single Home destination", () => {
     render(
-      <MemoryRouter initialEntries={["/review"]}>
+      <MemoryRouter initialEntries={["/learn"]}>
         <Routes>
           <Route path="*" element={<Harness />} />
         </Routes>
       </MemoryRouter>
     );
 
-    fireEvent.click(screen.getByRole("link", { name: "Learn" }));
+    fireEvent.click(screen.getByRole("link", { name: "Home" }));
 
     expect(screen.getByLabelText("Current path")).toHaveTextContent("/");
-    expect(screen.getByRole("link", { name: "Learn" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
   });
 
   it("replaces tab history instead of stacking previously selected tabs", () => {
     render(
-      <MemoryRouter initialEntries={["/before-app", "/review"]} initialIndex={1}>
+      <MemoryRouter initialEntries={["/before-app", "/learn"]} initialIndex={1}>
         <Routes>
           <Route path="*" element={<Harness />} />
         </Routes>
       </MemoryRouter>
     );
 
-    fireEvent.click(screen.getByRole("link", { name: "Learn" }));
+    fireEvent.click(screen.getByRole("link", { name: "Atlas" }));
     fireEvent.click(screen.getByRole("button", { name: "Browser back" }));
 
     expect(screen.getByLabelText("Current path")).toHaveTextContent("/before-app");
