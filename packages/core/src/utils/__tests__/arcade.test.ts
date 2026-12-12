@@ -24,3 +24,11 @@ describe("arcade", () => {
     expect(second.arcade["timed-flag"]).toBe(4);
   });
 });
+
+describe("persistArcadeBest", () => {
+  it("keeps the higher score for three strikes", () => {
+    const first = persistArcadeBest(defaultProgress, "strikes", "flag", 12);
+    expect(first.arcade["strikes-flag"]).toBe(12);
+    expect(persistArcadeBest(first, "strikes", "flag", 9).arcade["strikes-flag"]).toBe(12);
+  });
+});
