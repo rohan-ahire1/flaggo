@@ -1,8 +1,8 @@
-// Flaggo theme palettes (from the "Flaggo Hi-Fi" design).
+// Flaggo theme palettes (Day Atlas and Night Atlas).
 // Stored as "R G B" channel strings so Tailwind's `rgb(var(--x) / <alpha-value>)`
 // tokens keep working with opacity utilities (e.g. bg-primary/10).
 
-export type ThemeKey = "ocean" | "parchment" | "topographic" | "slate";
+export type ThemeKey = "day" | "night";
 
 export type PaletteChannels = {
   paper: string;
@@ -13,12 +13,32 @@ export type PaletteChannels = {
   muted: string;
   primary: string;
   primaryDark: string;
+  /** Text and icons on `primary`, `success` and `error` fills. */
+  onPrimary: string;
   accent: string;
+  /** Text and icons on `accent` fills. */
+  onAccent: string;
   /** Darker accent that meets 4.5:1 contrast on `paper` — use for accent-colored text. */
   accentDeep: string;
+  /** Empty part of a progress bar. */
+  track: string;
+  /** Filled part of a progress bar. */
+  bar: string;
   success: string;
   error: string;
   map: string;
+};
+
+/** Canvas colors for the painted globe, which can't read Tailwind tokens. */
+export type GlobeColors = {
+  sea: string;
+  seaLine: string;
+  land: string;
+  border: string;
+  hatch: string;
+  rim: string;
+  paint: string;
+  focus: string;
 };
 
 export type ThemeMeta = {
@@ -26,94 +46,83 @@ export type ThemeMeta = {
   label: string;
   desc: string;
   channels: PaletteChannels;
+  globe: GlobeColors;
 };
 
 // Each value is an "R G B" triplet (sRGB channels).
 export const THEMES: Record<ThemeKey, ThemeMeta> = {
-  ocean: {
-    key: "ocean",
-    label: "Ocean & Atlas",
-    desc: "Deep ocean blue · warm sand",
+  day: {
+    key: "day",
+    label: "Day Atlas",
+    desc: "Warm paper · ink navy · gold",
     channels: {
-      paper: "250 246 238",
-      surface: "241 235 221",
-      surface2: "230 220 200",
-      line: "219 207 185",
-      ink: "32 48 58",
-      muted: "86 103 110",
-      primary: "20 80 107",
-      primaryDark: "14 58 78",
-      accent: "217 138 61",
-      accentDeep: "163 92 26",
-      success: "56 112 73",
-      error: "183 76 66",
-      map: "212 226 220"
+      paper: "251 247 238",
+      surface: "255 255 255",
+      surface2: "243 236 221",
+      line: "232 223 204",
+      ink: "18 41 61",
+      muted: "83 96 107",
+      primary: "18 41 61",
+      primaryDark: "10 22 34",
+      onPrimary: "255 255 255",
+      accent: "255 201 60",
+      onAccent: "18 41 61",
+      accentDeep: "138 90 0",
+      track: "234 223 201",
+      bar: "242 169 0",
+      success: "42 112 74",
+      error: "176 60 50",
+      map: "207 229 239"
+    },
+    globe: {
+      sea: "#CFE5EF",
+      seaLine: "#BCD8E4",
+      land: "#F4ECDC",
+      border: "#B8A98E",
+      hatch: "#F2A900",
+      rim: "#A9C8D8",
+      paint: "#F2A900",
+      focus: "#12293D"
     }
   },
-  parchment: {
-    key: "parchment",
-    label: "Parchment",
-    desc: "Vintage atlas · sepia & terracotta",
+  night: {
+    key: "night",
+    label: "Night Atlas",
+    desc: "Deep navy · gold · easy on the eyes",
     channels: {
-      paper: "248 241 227",
-      surface: "239 228 207",
-      surface2: "230 215 188",
-      line: "220 201 166",
-      ink: "58 46 33",
-      muted: "110 95 74",
-      primary: "168 81 44",
-      primaryDark: "125 58 31",
-      accent: "47 109 99",
-      accentDeep: "47 109 99",
-      success: "78 108 54",
-      error: "179 73 47",
-      map: "231 217 189"
-    }
-  },
-  topographic: {
-    key: "topographic",
-    label: "Topographic",
-    desc: "Contour teal · sand accent",
-    channels: {
-      paper: "240 244 241",
-      surface: "228 236 231",
-      surface2: "211 224 216",
-      line: "195 214 203",
-      ink: "29 43 39",
-      muted: "84 104 96",
-      primary: "31 122 109",
-      primaryDark: "20 86 76",
-      accent: "207 138 60",
-      accentDeep: "158 94 28",
-      success: "56 112 73",
-      error: "183 76 66",
-      map: "214 230 220"
-    }
-  },
-  slate: {
-    key: "slate",
-    label: "Slate",
-    desc: "Clean, neutral, familiar",
-    channels: {
-      paper: "255 255 255",
-      surface: "244 245 247",
-      surface2: "233 235 239",
-      line: "220 223 229",
-      ink: "28 37 48",
-      muted: "93 107 122",
-      primary: "58 110 165",
-      primaryDark: "44 85 128",
-      accent: "58 110 165",
-      accentDeep: "58 110 165",
-      success: "56 112 73",
-      error: "183 76 66",
-      map: "231 235 241"
+      paper: "10 22 34",
+      surface: "19 41 61",
+      surface2: "29 58 82",
+      line: "29 58 82",
+      ink: "242 246 249",
+      muted: "180 198 212",
+      primary: "255 201 60",
+      primaryDark: "255 221 133",
+      onPrimary: "10 22 34",
+      accent: "255 201 60",
+      onAccent: "18 41 61",
+      accentDeep: "255 201 60",
+      track: "29 58 82",
+      bar: "255 201 60",
+      success: "111 207 151",
+      error: "255 145 133",
+      map: "14 35 51"
+    },
+    globe: {
+      sea: "#0E2333",
+      seaLine: "#1B3A52",
+      land: "#27465F",
+      border: "#0A1622",
+      hatch: "#FFC93C",
+      rim: "#2F5570",
+      paint: "#FFC93C",
+      focus: "#FFC93C"
     }
   }
 };
 
-export const THEME_ORDER: ThemeKey[] = ["ocean", "parchment", "topographic", "slate"];
-export const DEFAULT_THEME: ThemeKey = "ocean";
+export const THEME_ORDER: ThemeKey[] = ["day", "night"];
+export const DEFAULT_THEME: ThemeKey = "day";
 
 const VAR_NAMES: Record<keyof PaletteChannels, string> = {
   paper: "--paper",
@@ -124,12 +133,21 @@ const VAR_NAMES: Record<keyof PaletteChannels, string> = {
   muted: "--muted",
   primary: "--primary",
   primaryDark: "--primary-dark",
+  onPrimary: "--on-primary",
   accent: "--accent",
+  onAccent: "--on-accent",
   accentDeep: "--accent-deep",
+  track: "--track",
+  bar: "--bar",
   success: "--success",
   error: "--error",
   map: "--map"
 };
+
+/** The four palettes before Day Atlas were all light, so a saved one opens as Day. */
+export function resolveTheme(stored: string | null | undefined): ThemeKey {
+  return stored && stored in THEMES ? (stored as ThemeKey) : DEFAULT_THEME;
+}
 
 /** Apply a palette's channels to the given element's CSS variables. */
 export function applyTheme(el: HTMLElement, key: ThemeKey): void {
@@ -137,6 +155,7 @@ export function applyTheme(el: HTMLElement, key: ThemeKey): void {
   for (const k of Object.keys(theme.channels) as (keyof PaletteChannels)[]) {
     el.style.setProperty(VAR_NAMES[k], theme.channels[k]);
   }
+  el.style.setProperty("color-scheme", key === "night" ? "dark" : "light");
   el.dataset.theme = theme.key;
 }
 

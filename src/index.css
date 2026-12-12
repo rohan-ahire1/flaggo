@@ -2,22 +2,27 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Default palette (Ocean & Atlas) — ThemeProvider overrides these on <html>. */
+/* Default palette (Day Atlas) — ThemeProvider overrides these on <html>. */
 :root {
-  --paper: 250 246 238;
-  --surface: 241 235 221;
-  --surface-2: 230 220 200;
-  --line: 219 207 185;
-  --ink: 32 48 58;
-  --muted: 95 113 120;
-  --primary: 20 80 107;
-  --primary-dark: 14 58 78;
-  --accent: 217 138 61;
-  --success: 63 125 82;
-  --error: 193 87 77;
-  --map: 212 226 220;
+  --paper: 251 247 238;
+  --surface: 255 255 255;
+  --surface-2: 243 236 221;
+  --line: 232 223 204;
+  --ink: 18 41 61;
+  --muted: 83 96 107;
+  --primary: 18 41 61;
+  --primary-dark: 10 22 34;
+  --on-primary: 255 255 255;
+  --accent: 255 201 60;
+  --on-accent: 18 41 61;
+  --accent-deep: 138 90 0;
+  --track: 234 223 201;
+  --bar: 242 169 0;
+  --success: 42 112 74;
+  --error: 176 60 50;
+  --map: 207 229 239;
 
-  font-family: "Figtree", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: rgb(var(--ink));
   background: rgb(var(--paper));
   -webkit-font-smoothing: antialiased;
@@ -32,8 +37,8 @@ body {
 }
 
 h1, h2, h3, .font-display {
-  font-family: "Fredoka", ui-rounded, "Figtree", system-ui, sans-serif;
-  letter-spacing: -0.01em;
+  font-family: "Bricolage Grotesque", "Instrument Sans", system-ui, sans-serif;
+  letter-spacing: -0.02em;
 }
 
 button,
@@ -62,35 +67,41 @@ button {
   /* ---- Buttons: one hierarchy across the app ----
      Filled variants share the same box model; only color differs. */
   .btn-base {
-    @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border-2 px-5 py-3 text-center font-display text-[17px] font-semibold tracking-wide transition-all duration-150 active:translate-y-[1px] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[18px] border-2 px-5 py-3 text-center font-display text-[17px] font-bold transition-all duration-150 active:translate-y-[1px] disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn-base border-transparent bg-primary text-white shadow-card;
+    @apply btn-base border-transparent bg-accent text-onAccent;
   }
   .btn-secondary {
-    @apply btn-base border-line bg-surface text-ink shadow-card;
+    @apply btn-base border-line bg-surface text-ink;
   }
   .btn-ghost {
     @apply btn-base border-transparent bg-transparent text-primary shadow-none;
   }
   .btn-danger {
-    @apply btn-base border-transparent bg-error text-white shadow-card;
+    @apply btn-base border-transparent bg-error text-onPrimary;
   }
   .btn-inverse {
-    @apply btn-base border-transparent bg-paper text-primary shadow-card;
+    @apply btn-base border-transparent bg-surface text-ink;
   }
   .icon-btn {
-    @apply grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line bg-paper text-muted shadow-card transition-all duration-150 active:translate-y-0.5;
+    @apply grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line bg-surface text-muted transition-all duration-150 active:translate-y-0.5;
   }
   .chip {
-    @apply inline-flex items-center justify-center rounded-full border-2 border-line bg-surface px-4 py-2 font-display text-sm font-semibold text-ink transition;
+    @apply inline-flex items-center justify-center min-h-[44px] rounded-full border-2 border-line bg-surface px-4 py-2 font-display text-sm font-semibold text-ink transition;
   }
   .chip-on {
-    @apply border-primary bg-primary text-white;
+    @apply border-primary bg-primary text-onPrimary;
   }
   /* ---- Screen chrome ---- */
   .screen-title {
-    @apply font-display text-3xl font-semibold leading-none text-ink;
+    @apply font-display text-[32px] font-extrabold leading-none tracking-[-0.025em] text-ink;
+  }
+  .round-screen {
+    @apply flex min-h-full flex-col bg-paper px-4 pb-6;
+  }
+  .round-title {
+    @apply font-display text-[32px] font-extrabold leading-[1.05] tracking-[-0.025em] text-ink;
   }
   .section-label {
     @apply text-xs font-bold uppercase tracking-[0.18em] text-muted;
@@ -116,7 +127,7 @@ button {
   }
   /* Subtle cartographic dot texture for primary/hero surfaces */
   .wl-dots {
-    background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1.3px, transparent 1.4px);
+    background-image: radial-gradient(rgb(var(--on-primary) / 0.16) 1.3px, transparent 1.4px);
     background-size: 17px 17px;
   }
   .wl-grid {

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { applyTheme, DEFAULT_THEME, themeColor, THEMES, THEME_ORDER, type ThemeKey } from "./palettes";
+import { applyTheme, DEFAULT_THEME, resolveTheme, themeColor, THEMES, THEME_ORDER, type ThemeKey } from "./palettes";
 
 const STORAGE_KEY = "worldly-theme";
 
@@ -15,8 +15,7 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 function loadTheme(): ThemeKey {
   if (typeof window === "undefined") return DEFAULT_THEME;
   try {
-    const stored = window.localStorage.getItem(STORAGE_KEY) as ThemeKey | null;
-    if (stored && stored in THEMES) return stored;
+    return resolveTheme(window.localStorage.getItem(STORAGE_KEY));
   } catch {
     /* ignore */
   }
@@ -30,7 +29,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     applyTheme(document.documentElement, theme);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", themeColor(theme, "primary"));
+    if (meta) meta.setAttribute("content", themeColor(theme, "paper"));
   }, [theme]);
 
   const setTheme = useCallback((key: ThemeKey) => {

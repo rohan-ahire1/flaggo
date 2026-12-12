@@ -13,8 +13,8 @@ export default defineConfig({
         name: BRAND.name,
         short_name: BRAND.shortName,
         description: BRAND.tagline,
-        theme_color: "#14506b",
-        background_color: "#faf6ee",
+        theme_color: "#FBF7EE",
+        background_color: "#FBF7EE",
         display: "standalone",
         start_url: "/",
         icons: [

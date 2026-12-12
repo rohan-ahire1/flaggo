@@ -14,8 +14,12 @@ const semantic = {
   muted: v("--muted"),
   primary: v("--primary"),
   primaryDark: v("--primary-dark"),
+  onPrimary: v("--on-primary"),
   accent: v("--accent"),
+  onAccent: v("--on-accent"),
   accentDeep: v("--accent-deep"),
+  track: v("--track"),
+  bar: v("--bar"),
   success: v("--success"),
   error: v("--error"),
   map: v("--map")
@@ -29,11 +33,11 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Figtree", "ui-sans-serif", "system-ui", "sans-serif"],
-        display: ["Fredoka", "ui-rounded", "Figtree", "system-ui", "sans-serif"],
+        sans: ["'Instrument Sans'", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ["'Bricolage Grotesque'", "'Instrument Sans'", "ui-sans-serif", "system-ui", "sans-serif"],
         // Kids Mode has its own playful type: Baloo 2 for headers, Nunito for text.
-        baloo: ["'Baloo 2'", "Fredoka", "ui-rounded", "system-ui", "sans-serif"],
-        nunito: ["Nunito", "Figtree", "system-ui", "sans-serif"]
+        baloo: ["'Baloo 2'", "ui-rounded", "system-ui", "sans-serif"],
+        nunito: ["Nunito", "system-ui", "sans-serif"]
       },
       colors: {
         ...semantic,
@@ -64,9 +68,11 @@ export default {
       boxShadow: {
         button: "0 6px 0 rgb(var(--primary-dark))",
         "button-error": "0 5px 0 rgb(var(--error))",
-        soft: "0 16px 40px rgba(20, 30, 40, 0.16)",
-        card: "0 2px 6px rgba(20, 30, 40, 0.07)",
-        "card-lg": "0 8px 20px rgba(20, 30, 40, 0.12)",
+        soft: "0 16px 40px rgba(18, 41, 61, 0.16)",
+        card: "0 0 0 1px rgb(var(--line))",
+        "card-lg": "0 0 0 1px rgb(var(--line))",
+        flag: "0 0 0 1px rgb(var(--line)), 0 16px 34px rgba(18, 41, 61, 0.14)",
+        stamp: "0 10px 24px rgba(18, 41, 61, 0.22)",
         glow: "0 12px 32px rgb(var(--primary) / 0.30)"
       },
       backgroundImage: {
